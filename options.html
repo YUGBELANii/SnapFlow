@@ -18,16 +18,16 @@
   </header>
 
   <form id="settings" novalidate>
-    <label for="admin">Alt + 1 <span>Primary work tab · preconfigured for Fattakse Admin</span>
-      <input id="admin" name="admin" type="url" required placeholder="https://admin.example.com/">
+    <label for="admin">Alt + 1 <span>Primary work tab · optional, blank until you configure it</span>
+      <input id="admin" name="admin" type="url" placeholder="">
     </label>
     <label for="google">Alt + 2 <span>Image-search tab · optional, blank until you configure it</span>
-      <input id="google" name="google" type="url" placeholder="https://images.example.com/">
+      <input id="google" name="google" type="url" placeholder="">
     </label>
     <label for="gemini">Alt + 3 <span>AI workspace tab · optional, blank until you configure it</span>
-      <input id="gemini" name="gemini" type="url" placeholder="https://ai.example.com/">
+      <input id="gemini" name="gemini" type="url" placeholder="">
     </label>
-    <div class="note">Enter a complete HTTPS URL. SnapFlow reuses an open tab on the same website and path, or opens the saved URL. Alt + 2 and Alt + 3 show a helpful message when left unconfigured. The direct Alt + Shift + P (Gemini) and Alt + Shift + G (ChatGPT) shortcuts remain available independently.</div>
+    <div class="note">Enter a complete HTTPS URL for any tab you want to configure. Leave a field empty to disable that tab shortcut. SnapFlow reuses an open tab on the same website and path, or opens the saved URL. The direct Alt + Shift + P (Gemini) and Alt + Shift + G (ChatGPT) shortcuts remain available independently.</div>
     <div class="actions">
       <button type="button" class="secondary" id="reset">Restore defaults</button>
       <button type="submit">Save tab settings</button>
@@ -43,7 +43,7 @@
     </div>
     <div class="shortcut-group">
       <h3>Tab navigation</h3>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>1</kbd><span>Open or focus primary work tab <small>Configurable · default: Fattakse Admin</small></span></div>
+      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>1</kbd><span>Open or focus primary work tab <small>Configurable · optional</small></span></div>
       <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>2</kbd><span>Open or focus image-search tab <small>Configurable · optional</small></span></div>
       <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>3</kbd><span>Open or focus AI workspace tab <small>Configurable · optional</small></span></div>
       <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd><span>Open or focus Gemini <small>Fixed destination</small></span></div>
