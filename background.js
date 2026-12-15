@@ -11,7 +11,7 @@ const TARGETS = {
       const u = new URL(url);
       const host = u.hostname === "google.com" ||
         u.hostname === "images.google.com" ||
-        /^www\\.google\\.[a-z.]+$/.test(u.hostname);
+        /^www\.google\.[a-z.]+$/.test(u.hostname);
       return host && (u.hostname === "images.google.com" ||
         (u.pathname === "/search" &&
           (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
