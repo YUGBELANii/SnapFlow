@@ -31,7 +31,7 @@ function sameTargetTab(tabUrl, targetUrl) {
 function isGoogleImages(url) {
   try {
     const u = new URL(url);
-    const host = u.hostname === "google.com" || u.hostname === "images.google.com" || /^www\\.google\\.[a-z.]+$/.test(u.hostname);
+    const host = u.hostname === "google.com" || u.hostname === "images.google.com" || u.hostname.startsWith("www.google.");
     return host && (u.hostname === "images.google.com" ||
       (u.pathname === "/search" && (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
   } catch { return false; }
