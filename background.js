@@ -4,7 +4,7 @@ const DEFAULT_TARGETS = {
   gemini: "https://gemini.google.com/app"
 };
 const FIXED_TARGETS = {
-  gemini: "https://gemini.google.com/app",
+  geminiDirect: "https://gemini.google.com/app",
   chatgpt: "https://chatgpt.com/"
 };
 function normalizeTargetUrl(value) {
@@ -48,7 +48,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!query) { sendResponse({ok:false,error:"Select a product name first."}); return; }
     const url = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query);
     chrome.tabs.query({}).then(tabs => {
-      const matches = tabs.filter(t => t.url && TARGETS.google(t.url));
+      const matches = tabs.filter(t => t.url && isGoogleImages(t.url));
       const tab = matches.find(t => t.windowId === sender.tab?.windowId) || matches[0];
       if (tab) {
         chrome.tabs.update(tab.id, {url,active:true}, () => {
@@ -56,7 +56,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           else chrome.windows.update(tab.windowId,{focused:true},()=>sendResponse({ok:true}));
         });
       } else {
-        chrome.tabs.create({url,active:true,windowId:sender.tab?.windowId}, tab => {
+        chrome.tabs.create({url,active:true,windowId:sender.tab?.windowId}, created => {
           if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
           else sendResponse({ok:true});
         });
@@ -66,35 +66,23 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message?.type !== "SNAPFLOW_SWITCH") return;
-  const matcher = TARGETS[message.target];
-  if (!matcher) { sendResponse({ok:false,error:"Unknown shortcut target."}); return; }
+  const allowed = ["admin","google","gemini","geminiDirect","chatgpt"];
+  if (!allowed.includes(message.target)) { sendResponse({ok:false,error:"Unknown shortcut target."}); return; }
 
-  chrome.tabs.query({}).then(tabs => {
-    const matches = tabs.filter(t=>t.url && matcher(t.url));
+  (async () => {
+    const targetUrl = await getTargetUrl(message.target === "geminiDirect" ? "geminiDirect" : message.target);
+    const tabs = await chrome.tabs.query({});
+    const matches = tabs.filter(t => t.url && sameTargetTab(t.url,targetUrl));
     if (message.target === "admin" && matches.length > 1) {
-      sendResponse({ok:false,error:"Too many Fattakse tabs are open. Please switch manually."});
+      sendResponse({ok:false,error:"Multiple tabs match your configured primary tab. Please switch manually."});
       return;
     }
     const tab = matches.find(t=>t.windowId===sender.tab?.windowId) || matches[0];
     if (tab) { focusTab(tab,sendResponse); return; }
-    if (["google", "gemini", "chatgpt"].includes(message.target)) {
-      const urls = {
-        google: "https://www.google.com/search?tbm=isch",
-        gemini: "https://gemini.google.com/app",
-        chatgpt: "https://chatgpt.com/"
-      };
-      chrome.tabs.create({
-        url: urls[message.target],
-        active:true,
-        windowId:sender.tab?.windowId
-      }, created => {
-        if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-        else sendResponse({ok:true});
-      });
-      return;
-    }
-    sendResponse({ok:false,error:message.target==="admin" ?
-      "Fattakse Master Product tab not found." : "Target tab could not be opened."});
-  }).catch(e=>sendResponse({ok:false,error:e.message}));
+    chrome.tabs.create({url:targetUrl,active:true,windowId:sender.tab?.windowId},created=>{
+      if(chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
+      else sendResponse({ok:true});
+    });
+  })().catch(e=>sendResponse({ok:false,error:e.message}));
   return true;
 });
