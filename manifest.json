@@ -9,7 +9,12 @@
     "tabs"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "https://admin.fattakse.in/*",
+    "https://*.google.com/*",
+    "https://*.google.co.in/*",
+    "https://gemini.google.com/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -17,7 +22,12 @@
   "content_scripts": [
     {
       "matches": [
-        "<all_urls>"
+        "https://admin.fattakse.in/*",
+        "https://*.google.com/*",
+        "https://*.google.co.in/*",
+        "https://gemini.google.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
       ],
       "js": [
         "content.js"
