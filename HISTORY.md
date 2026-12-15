@@ -7,3 +7,7 @@ This file records the feature milestones in chronological order. The version ent
 ## v1.0
 
 Initial Quick Image Copy baseline: hover/click an image and copy image pixels to the clipboard; Escape clears selection.
+
+## v1.1
+
+Clipboard workflow: added Alt+V to paste clipboard image data into compatible editors and file inputs.
