@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "SnapFlow — Product Image Workflow Assistant",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Fast product image search, copy, and refinement workflow.",
   "permissions": [
     "clipboardRead",
     "clipboardWrite",
-    "tabs"
+    "tabs",
+    "storage"
   ],
   "host_permissions": [
     "https://admin.fattakse.in/*",
@@ -37,5 +38,9 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }
