@@ -1,33 +1,37 @@
-const TARGETS = {
-  admin: url => {
-    try {
-      const u = new URL(url);
-      return u.hostname === "admin.fattakse.in" &&
-        u.pathname.startsWith("/admin/master-product/");
-    } catch { return false; }
-  },
-  google: url => {
-    try {
-      const u = new URL(url);
-      const host = u.hostname === "google.com" ||
-        u.hostname === "images.google.com" ||
-        /^www\.google\.[a-z.]+$/.test(u.hostname);
-      return host && (u.hostname === "images.google.com" ||
-        (u.pathname === "/search" &&
-          (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
-    } catch { return false; }
-  },
-  gemini: url => {
-    try { return new URL(url).hostname === "gemini.google.com"; }
-    catch { return false; }
-  },
-  chatgpt: url => {
-    try {
-      const host = new URL(url).hostname;
-      return host === "chatgpt.com" || host === "chat.openai.com";
-    } catch { return false; }
-  }
+const DEFAULT_TARGETS = {
+  admin: "https://admin.fattakse.in/admin/master-product/list",
+  google: "https://www.google.com/search?tbm=isch",
+  gemini: "https://gemini.google.com/app"
 };
+const FIXED_TARGETS = {
+  gemini: "https://gemini.google.com/app",
+  chatgpt: "https://chatgpt.com/"
+};
+function normalizeTargetUrl(value) {
+  try { const u = new URL(value); return u.protocol === "https:" ? u : null; }
+  catch { return null; }
+}
+async function getTargetUrl(name) {
+  if (FIXED_TARGETS[name]) return FIXED_TARGETS[name];
+  const data = await chrome.storage.sync.get("snapflowTabTargets");
+  const saved = data.snapflowTabTargets?.[name];
+  return normalizeTargetUrl(saved || DEFAULT_TARGETS[name])?.href || DEFAULT_TARGETS[name];
+}
+function sameTargetTab(tabUrl, targetUrl) {
+  try {
+    const tab = new URL(tabUrl), target = new URL(targetUrl);
+    return tab.origin === target.origin &&
+      (tab.pathname === target.pathname || tab.pathname.startsWith(target.pathname.endsWith("/") ? target.pathname : target.pathname + "/"));
+  } catch { return false; }
+}
+function isGoogleImages(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname === "google.com" || u.hostname === "images.google.com" || /^www\\.google\\.[a-z.]+$/.test(u.hostname);
+    return host && (u.hostname === "images.google.com" ||
+      (u.pathname === "/search" && (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
+  } catch { return false; }
+}
 
 function focusTab(tab, sendResponse) {
   chrome.windows.update(tab.windowId, { focused: true }, () => {
