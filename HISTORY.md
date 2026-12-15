@@ -39,3 +39,11 @@ SnapFlow rebrand: added extension logo/icons and automatic Google Images tab cre
 - Added Alt+Shift+G to open or focus ChatGPT.
 - Preserved Alt+P as the separate Gemini prompt-insertion shortcut.
 - Updated the SnapFlow icon to the image-thumbnail and cursor identity.
+
+
+## v1.8.0
+
+- Added an options page to configure the destinations used by Alt+1, Alt+2 and Alt+3.
+- Added synced storage for user-selected HTTPS destinations.
+- Quick-switch now reuses a tab matching the configured website and path, or opens the saved destination.
+- Kept Alt+Shift+P (Gemini) and Alt+Shift+G (ChatGPT) as direct shortcuts.
