@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "SnapFlow — Product Image Workflow Assistant",
+  "version": "1.6.0",
+  "description": "Fast product image search, copy, and refinement workflow.",
+  "permissions": ["clipboardRead", "clipboardWrite", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": {"service_worker": "background.js"},
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["content.js"],
+    "css": ["styles.css"],
+    "run_at": "document_idle"
+  }]
+}
