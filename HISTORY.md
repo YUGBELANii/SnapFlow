@@ -11,3 +11,7 @@ Initial Quick Image Copy baseline: hover/click an image and copy image pixels to
 ## v1.1
 
 Clipboard workflow: added Alt+V to paste clipboard image data into compatible editors and file inputs.
+
+## v1.2
+
+Workflow shortcuts: added Alt+1/2/3 tab switching for Fattakse Admin, Google Images and Gemini; Alt+P inserts the Gemini prompt.
