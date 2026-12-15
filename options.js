@@ -1,5 +1,5 @@
 const DEFAULTS = {
-  admin: "https://admin.fattakse.in/admin/master-product/list",
+  admin: "",
   google: "",
   gemini: ""
 };
@@ -28,11 +28,6 @@ form.addEventListener("submit", event => {
   for (const key of Object.keys(DEFAULTS)) {
     const raw = form.elements[key].value.trim();
     if (!raw) {
-      if (key === "admin") {
-        setStatus("Alt + 1 needs a primary work-tab URL.", true);
-        form.elements[key].focus();
-        return;
-      }
       values[key] = "";
       continue;
     }
@@ -42,7 +37,7 @@ form.addEventListener("submit", event => {
       if (url.protocol !== "https:") throw new Error("HTTPS required");
       values[key] = url.href;
     } catch {
-      setStatus("Enter a valid HTTPS URL, or leave an optional destination blank.", true);
+      setStatus("Enter a valid HTTPS URL, or leave the destination blank.", true);
       form.elements[key].focus();
       return;
     }
@@ -50,7 +45,7 @@ form.addEventListener("submit", event => {
 
   chrome.storage.sync.set({ snapflowTabTargets: values }, () => {
     if (chrome.runtime.lastError) setStatus(chrome.runtime.lastError.message, true);
-    else setStatus("Saved. Your configured shortcuts are ready.");
+    else setStatus("Saved. Only configured shortcuts will open a tab.");
   });
 });
 
@@ -58,6 +53,6 @@ document.getElementById("reset").addEventListener("click", () => {
   show(DEFAULTS);
   chrome.storage.sync.set({ snapflowTabTargets: DEFAULTS }, () => {
     if (chrome.runtime.lastError) setStatus(chrome.runtime.lastError.message, true);
-    else setStatus("Defaults restored. Optional destinations are blank.");
+    else setStatus("All tab destinations cleared.");
   });
 });
