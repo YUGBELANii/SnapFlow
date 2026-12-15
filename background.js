@@ -27,7 +27,7 @@ function sameTargetTab(tabUrl, targetUrl) {
 function isGoogleImages(url) {
   try {
     const u = new URL(url);
-    const host = u.hostname === "google.com" || u.hostname === "images.google.com" || /^www\\.google\\.[a-z.]+$/.test(u.hostname);
+    const host = u.hostname === "google.com" || u.hostname === "images.google.com" || /^www\.google\.[a-z.]+$/.test(u.hostname);
     return host && (u.hostname === "images.google.com" ||
       (u.pathname === "/search" && (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
   } catch { return false; }
@@ -72,7 +72,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     const targetUrl = await getTargetUrl(message.target === "geminiDirect" ? "geminiDirect" : message.target);
     const tabs = await chrome.tabs.query({});
-    const matches = tabs.filter(t => t.url && sameTargetTab(t.url,targetUrl));
+    const matches = tabs.filter(t => t.url && (message.target === "admin" ? (() => { try { const a=new URL(t.url), b=new URL(targetUrl); return a.origin===b.origin && a.pathname.startsWith("/admin/master-product/"); } catch { return false; } })() : sameTargetTab(t.url,targetUrl)));
     if (message.target === "admin" && matches.length > 1) {
       sendResponse({ok:false,error:"Multiple tabs match your configured primary tab. Please switch manually."});
       return;
