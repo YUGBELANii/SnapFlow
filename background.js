@@ -1,5 +1,5 @@
 const DEFAULT_TARGETS = {
-  admin: "https://admin.fattakse.in/admin/master-product/list",
+  admin: "",
   google: "",
   gemini: ""
 };
@@ -75,7 +75,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     const targetUrl = await getTargetUrl(message.target);
     if (!targetUrl) {
-      const label = message.target === "google" ? "Alt + 2 image-search tab" : "Alt + 3 AI workspace tab";
+      const label = message.target === "admin" ? "Alt + 1 primary work tab" : message.target === "google" ? "Alt + 2 image-search tab" : "Alt + 3 AI workspace tab";
       sendResponse({ok:false,error:label + " isn't configured. Open SnapFlow settings to add its HTTPS URL."});
       return;
     }
