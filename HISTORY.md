@@ -31,3 +31,11 @@ Ambiguity protection: Alt+1 refuses to guess when multiple matching Fattakse tab
 ## v1.6
 
 SnapFlow rebrand: added extension logo/icons and automatic Google Images tab creation for Alt+2 when no matching tab exists.
+
+
+## v1.7.1
+
+- Added Alt+Shift+P to open or focus Gemini.
+- Added Alt+Shift+G to open or focus ChatGPT.
+- Preserved Alt+P as the separate Gemini prompt-insertion shortcut.
+- Updated the SnapFlow icon to the image-thumbnail and cursor identity.

@@ -20,6 +20,12 @@ const TARGETS = {
   gemini: url => {
     try { return new URL(url).hostname === "gemini.google.com"; }
     catch { return false; }
+  },
+  chatgpt: url => {
+    try {
+      const host = new URL(url).hostname;
+      return host === "chatgpt.com" || host === "chat.openai.com";
+    } catch { return false; }
   }
 };
 
@@ -67,9 +73,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     const tab = matches.find(t=>t.windowId===sender.tab?.windowId) || matches[0];
     if (tab) { focusTab(tab,sendResponse); return; }
-    if (message.target === "google") {
+    if (["google", "gemini", "chatgpt"].includes(message.target)) {
+      const urls = {
+        google: "https://www.google.com/search?tbm=isch",
+        gemini: "https://gemini.google.com/app",
+        chatgpt: "https://chatgpt.com/"
+      };
       chrome.tabs.create({
-        url:"https://www.google.com/search?tbm=isch",
+        url: urls[message.target],
         active:true,
         windowId:sender.tab?.windowId
       }, created => {
@@ -79,7 +90,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return;
     }
     sendResponse({ok:false,error:message.target==="admin" ?
-      "Fattakse Master Product tab not found." : "Gemini tab not found."});
+      "Fattakse Master Product tab not found." : "Target tab could not be opened."});
   }).catch(e=>sendResponse({ok:false,error:e.message}));
   return true;
 });

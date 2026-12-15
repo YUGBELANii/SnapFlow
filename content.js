@@ -19,6 +19,15 @@
 
   document.addEventListener("keydown", async e => {
     const key=e.key.toLowerCase();
+    // Alt+Shift+P opens Gemini; Alt+Shift+G opens ChatGPT.
+    if(e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && ["p","g"].includes(key)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const target = key === "p" ? "gemini" : "chatgpt";
+      chrome.runtime.sendMessage({type:"SNAPFLOW_SWITCH",target},r=>{
+        if(chrome.runtime.lastError || !r?.ok) toast(r?.error || "Could not open target tab",true);
+      });
+      return;
+    }
     if(e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key==="c") {
       const query=window.getSelection()?.toString().trim();
       e.preventDefault(); e.stopImmediatePropagation();
