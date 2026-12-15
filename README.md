@@ -13,7 +13,9 @@ SnapFlow is a Chromium/Brave extension for a human-reviewed product-image workfl
 |---|---|
 | Alt+1 | Switch to Fattakse Master Product tab |
 | Alt+2 | Switch to Google Images; opens a new Images tab if none exists |
-| Alt+3 | Switch to Gemini |\n| Alt+Shift+P | Open or focus Gemini |\n| Alt+Shift+G | Open or focus ChatGPT |
+| Alt+3 | Switch to Gemini |
+| Alt+Shift+P | Open or focus Gemini |
+| Alt+Shift+G | Open or focus ChatGPT |
 | Alt+Shift+C | Search selected text in Google Images |
 | Alt+C | Copy hovered or clicked image pixels |
 | Alt+V | Paste clipboard image into a compatible editor/file input |
@@ -24,7 +26,10 @@ SnapFlow is a Chromium/Brave extension for a human-reviewed product-image workfl
 
 - Fattakse: `admin.fattakse.in/admin/master-product/` and any route beneath it.
 - Google Images: Google image-search URLs (`tbm=isch` or `udm=2`) and `images.google.com`.
-- Gemini: `gemini.google.com`.\n- ChatGPT: `chatgpt.com` or `chat.openai.com`.\n\nAlt+Shift+P and Alt+Shift+G reuse an existing matching tab or open one if missing.
+- Gemini: `gemini.google.com`.
+- ChatGPT: `chatgpt.com` or `chat.openai.com`.
+
+Alt+Shift+P and Alt+Shift+G reuse an existing matching tab or open one if missing.
 
 If multiple Fattakse Master Product tabs are open, Alt+1 warns instead of guessing. Alt+Shift+C reuses a matching Google Images tab or opens one with the selected product name.
 
@@ -47,4 +52,8 @@ If multiple Fattakse Master Product tabs are open, Alt+1 warns instead of guessi
 ## Version history
 
 See [HISTORY.md](HISTORY.md) for the v1.0–v1.6 milestone commits.
-\n\n## Privacy\n\nSee [PRIVACY.md](PRIVACY.md) for the extension's data handling and permission explanations.\n
+
+
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md) for the extension's data handling and permission explanations.
