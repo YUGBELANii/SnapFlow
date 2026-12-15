@@ -1,0 +1,9 @@
+# SnapFlow version history
+
+This file records the feature milestones in chronological order. The version entries are separate commits; the final extension source is added after the milestone history.
+
+> Historical note: the earlier v1.3, v1.4 and v1.5 ZIPs carried a stale `1.3.0` manifest version. Their separate milestones are retained here by feature and commit history.
+
+## v1.0
+
+Initial Quick Image Copy baseline: hover/click an image and copy image pixels to the clipboard; Escape clears selection.
