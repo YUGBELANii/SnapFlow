@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 const DEFAULT_TARGETS = {
   admin: "https://admin.fattakse.in/admin/master-product/list",
   google: "https://www.google.com/search?tbm=isch",
@@ -33,58 +32,17 @@ function isGoogleImages(url) {
       (u.pathname === "/search" && (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
   } catch { return false; }
 }
-=======
-const TARGETS = {
-  admin: (url) => {
-    try {
-      const u = new URL(url);
-      return u.hostname === "admin.fattakse.in" &&
-        /^\/admin\/master-product(?:\/|$)/.test(u.pathname);
-    } catch { return false; }
-  },
-  google: (url) => {
-    try {
-      const u = new URL(url);
-      const hostOk = u.hostname === "google.com" || u.hostname === "images.google.com" || /^www\.google\.[a-z.]+$/.test(u.hostname);
-      const imageSearch = u.pathname === "/search" &&
-        (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2");
-      return hostOk && (imageSearch || u.hostname === "images.google.com");
-    } catch { return false; }
-  },
-  gemini: (url) => {
-    try {
-      const u = new URL(url);
-      return u.hostname === "gemini.google.com";
-    } catch { return false; }
-  },
-  chatgpt: (url) => {
-    try {
-      const u = new URL(url);
-      return u.hostname === "chatgpt.com" || u.hostname === "chat.openai.com";
-    } catch { return false; }
-  }
-};
->>>>>>> bcffb95 (chore: sync local SnapFlow updates)
 
 function focusTab(tab, sendResponse) {
   chrome.windows.update(tab.windowId, { focused: true }, () => {
     chrome.tabs.update(tab.id, { active: true }, () => {
-<<<<<<< HEAD
       if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
       else sendResponse({ok:true});
-=======
-      if (chrome.runtime.lastError) {
-        sendResponse({ ok: false, error: chrome.runtime.lastError.message });
-      } else {
-        sendResponse({ ok: true });
-      }
->>>>>>> bcffb95 (chore: sync local SnapFlow updates)
     });
   });
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-<<<<<<< HEAD
   if (message?.type === "SNAPFLOW_SEARCH") {
     const query = String(message.query || "").trim();
     if (!query) { sendResponse({ok:false,error:"Select a product name first."}); return; }
@@ -126,106 +84,5 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       else sendResponse({ok:true});
     });
   })().catch(e=>sendResponse({ok:false,error:e.message}));
-=======
-  if (message?.type === "QIC_SEARCH_GOOGLE_IMAGES") {
-    const query = String(message.query || "").trim();
-    if (!query) {
-      sendResponse({ ok: false, error: "No selected product name was received." });
-      return;
-    }
-
-    const searchUrl = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query);
-    chrome.tabs.query({}).then((tabs) => {
-      const currentWindowId = sender.tab?.windowId;
-      const candidates = tabs.filter(tab => tab.url && TARGETS.google(tab.url));
-      const targetTab = candidates.find(tab => tab.windowId === currentWindowId) || candidates[0];
-
-      if (targetTab) {
-        chrome.tabs.update(targetTab.id, { url: searchUrl, active: true }, () => {
-          if (chrome.runtime.lastError) {
-            sendResponse({ ok: false, error: chrome.runtime.lastError.message });
-            return;
-          }
-          chrome.windows.update(targetTab.windowId, { focused: true }, () => sendResponse({ ok: true }));
-        });
-      } else {
-        chrome.tabs.create({ url: searchUrl, active: true }, (tab) => {
-          if (chrome.runtime.lastError) {
-            sendResponse({ ok: false, error: chrome.runtime.lastError.message });
-            return;
-          }
-          if (tab?.windowId !== undefined) {
-            chrome.windows.update(tab.windowId, { focused: true }, () => sendResponse({ ok: true }));
-          } else {
-            sendResponse({ ok: true });
-          }
-        });
-      }
-    }).catch((error) => sendResponse({ ok: false, error: error.message }));
-    return true;
-  }
-
-  if (message?.type !== "QIC_SWITCH_TAB") return;
-
-  const matcher = TARGETS[message.target];
-  if (!matcher) {
-    sendResponse({ ok: false, error: "Unknown tab shortcut." });
-    return;
-  }
-
-  chrome.tabs.query({}).then((tabs) => {
-    const currentWindowId = sender.tab?.windowId;
-    const candidates = tabs.filter(tab => tab.url && matcher(tab.url));
-
-    // Admin has multiple valid product pages (list/view/edit). Never guess
-    // which product tab the user intends to return to.
-    if (message.target === "admin" && candidates.length > 1) {
-      sendResponse({
-        ok: false,
-        error: "Too many Fattakse tabs are open. Please switch to the correct tab manually."
-      });
-      return;
-    }
-
-    const targetTab = candidates.find(tab => tab.windowId === currentWindowId) || candidates[0];
-
-    if (!targetTab) {
-      const fallbackUrls = {
-        google: "https://www.google.com/search?tbm=isch",
-        gemini: "https://gemini.google.com/app",
-        chatgpt: "https://chatgpt.com/"
-      };
-      if (fallbackUrls[message.target]) {
-        chrome.tabs.create({
-          url: fallbackUrls[message.target],
-          active: true,
-          windowId: currentWindowId
-        }, (newTab) => {
-          if (chrome.runtime.lastError) {
-            sendResponse({ ok: false, error: chrome.runtime.lastError.message });
-            return;
-          }
-          if (newTab?.windowId !== undefined) {
-            chrome.windows.update(newTab.windowId, { focused: true }, () => sendResponse({ ok: true }));
-          } else {
-            sendResponse({ ok: true });
-          }
-        });
-        return;
-      }
-
-      sendResponse({
-        ok: false,
-        error: message.target === "admin"
-          ? "Fattakse Master Product tab not found."
-          : "Target tab not found."
-      });
-      return;
-    }
-
-    focusTab(targetTab, sendResponse);
-  }).catch((error) => sendResponse({ ok: false, error: error.message }));
-
->>>>>>> bcffb95 (chore: sync local SnapFlow updates)
   return true;
 });
