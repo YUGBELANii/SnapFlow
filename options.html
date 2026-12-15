@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SnapFlow · Tab settings</title><link rel="stylesheet" href="options.css"></head>
+<body>
+<main class="wrap">
+  <header><div class="mark">S</div><div><p class="eyebrow">SNAPFLOW SETTINGS</p><h1>Choose your tabs</h1><p class="sub">Set which page each quick-switch shortcut should open or focus.</p></div></header>
+  <form id="settings">
+    <label>Alt + 1 <span>Primary work tab</span><input name="admin" type="url" required placeholder="https://example.com/"></label>
+    <label>Alt + 2 <span>Image search tab</span><input name="google" type="url" required placeholder="https://images.example.com/"></label>
+    <label>Alt + 3 <span>AI workspace tab</span><input name="gemini" type="url" required placeholder="https://example.com/"></label>
+    <div class="note">Use a complete HTTPS URL. SnapFlow will reuse an open tab on the same website and path, or open the saved URL if none exists. Alt + Shift + P still opens Gemini, and Alt + Shift + G still opens ChatGPT.</div>
+    <div class="actions"><button type="button" class="secondary" id="reset">Restore defaults</button><button type="submit">Save tab settings</button></div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+  <footer>SnapFlow · Select. Search. Refine. Paste.</footer>
+</main><script src="options.js"></script>
+</body></html>
