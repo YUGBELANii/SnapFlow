@@ -27,3 +27,7 @@ Fattakse route matching: Admin tab detection expanded from the catalog list to a
 ## v1.5
 
 Ambiguity protection: Alt+1 refuses to guess when multiple matching Fattakse tabs are open and asks for manual selection.
+
+## v1.6
+
+SnapFlow rebrand: added extension logo/icons and automatic Google Images tab creation for Alt+2 when no matching tab exists.
