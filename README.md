@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SnapFlow
 
 **Product Image Workflow Assistant**  
@@ -61,3 +62,49 @@ See [PRIVACY.md](PRIVACY.md) for the extension's data handling and permission ex
 ## Configure your quick-switch tabs
 
 Open the extension's **Details → Extension options** page to configure the destinations for Alt+1, Alt+2 and Alt+3. Enter HTTPS URLs. SnapFlow reuses an open tab on the same website and path, or opens the saved URL when no matching tab exists. Alt+Shift+P remains the direct Gemini shortcut and Alt+Shift+G remains the direct ChatGPT shortcut.
+=======
+# SnapFlow — Product Image Workflow Assistant
+
+**Select. Search. Refine. Paste.**
+
+SnapFlow helps you move through a product-image workflow using keyboard shortcuts. It does not choose images, submit prompts, or save product records for you.
+
+## Install in Chrome or Brave
+1. Download and extract `SnapFlow-v1.7.0-source.zip` (or use the Chrome Web Store after approval).
+2. Open `chrome://extensions` or `brave://extensions`.
+3. Enable **Developer mode**.
+4. Choose **Load unpacked** and select the extracted folder containing `manifest.json`.
+5. Reload the Admin, Google Images, and Gemini tabs.
+
+## Shortcuts
+- **Alt + 1** — switch to Fattakse Admin master-product tab.
+- **Alt + 2** — switch to Google Images; opens a tab if none exists.
+- **Alt + 3** — switch to Gemini.
+- **Alt + Shift + P** — open or switch to Gemini.
+- **Alt + Shift + G** — open or switch to ChatGPT.
+- **Alt + Shift + C** — search selected text in Google Images.
+- **Alt + C** — copy the hovered or clicked image as image data.
+- **Alt + V** — attempt to paste clipboard image data into a compatible editor or file input.
+- **Alt + P** — insert the saved Gemini enhancement prompt. It does not send it.
+- **Esc** — clear selected image.
+
+## Gemini prompt
+> Regenerate this image in clear resolution and change the background to white and fix the product positioning!
+
+Review the prompt and the generated image yourself before sending or saving anything.
+
+## Privacy and permissions
+SnapFlow does not send browsing data or clipboard contents to its developer. It processes selected text, image bytes, clipboard data, and tab URLs locally when you invoke a shortcut. A Google Images query is sent to Google when you explicitly use the search shortcut. See [PRIVACY.md](PRIVACY.md).
+
+The extension currently requests `tabs`, `clipboardRead`, `clipboardWrite`, and `<all_urls>` host access. Broad host access is required by the current all-sites image-copy behavior.
+
+## Limitations
+- Some websites block image-byte access because of CORS.
+- Scripted paste is not accepted by every editor or file-upload widget. Native **Ctrl + V** may work better.
+- Gemini's page structure may change, which can require updating the prompt-box selector.
+- Alt + P inserts the prompt only; you press Send yourself.
+- Alt + V does not submit or save the product form.
+
+## Support
+Report bugs or ask questions at https://github.com/YUGBELANii/SnapFlow/issues.
+>>>>>>> bcffb95 (chore: sync local SnapFlow updates)
