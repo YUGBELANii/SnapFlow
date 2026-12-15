@@ -11,9 +11,9 @@ SnapFlow is a Chromium/Brave extension for a human-reviewed product-image workfl
 
 | Shortcut | Action |
 |---|---|
-| Alt+1 | Switch to Fattakse Master Product tab |
-| Alt+2 | Switch to Google Images; opens a new Images tab if none exists |
-| Alt+3 | Switch to Gemini |
+| Alt+1 | Switch to your configured primary tab |
+| Alt+2 | Switch to your configured image-search tab |
+| Alt+3 | Switch to your configured AI workspace tab |
 | Alt+Shift+P | Open or focus Gemini |
 | Alt+Shift+G | Open or focus ChatGPT |
 | Alt+Shift+C | Search selected text in Google Images |
@@ -57,3 +57,7 @@ See [HISTORY.md](HISTORY.md) for the v1.0–v1.6 milestone commits.
 ## Privacy
 
 See [PRIVACY.md](PRIVACY.md) for the extension's data handling and permission explanations.
+
+## Configure your quick-switch tabs
+
+Open the extension's **Details → Extension options** page to configure the destinations for Alt+1, Alt+2 and Alt+3. Enter HTTPS URLs. SnapFlow reuses an open tab on the same website and path, or opens the saved URL when no matching tab exists. Alt+Shift+P remains the direct Gemini shortcut and Alt+Shift+G remains the direct ChatGPT shortcut.
