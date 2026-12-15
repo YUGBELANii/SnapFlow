@@ -19,3 +19,7 @@ Workflow shortcuts: added Alt+1/2/3 tab switching for Fattakse Admin, Google Ima
 ## v1.3
 
 Selected-text search: Alt+Shift+C sends selected product text to Google Images, reusing an existing Images tab or opening one.
+
+## v1.4
+
+Fattakse route matching: Admin tab detection expanded from the catalog list to all /admin/master-product/ routes, including product view/edit URLs.
