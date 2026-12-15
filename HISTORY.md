@@ -15,3 +15,7 @@ Clipboard workflow: added Alt+V to paste clipboard image data into compatible ed
 ## v1.2
 
 Workflow shortcuts: added Alt+1/2/3 tab switching for Fattakse Admin, Google Images and Gemini; Alt+P inserts the Gemini prompt.
+
+## v1.3
+
+Selected-text search: Alt+Shift+C sends selected product text to Google Images, reusing an existing Images tab or opening one.
