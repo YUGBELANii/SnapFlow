@@ -1,15 +1,63 @@
-const DEFAULTS={"admin":"https://admin.fattakse.in/admin/master-product/list","google":"https://www.google.com/search?tbm=isch","gemini":"https://gemini.google.com/app"};
-const form=document.getElementById("settings");
-const status=document.getElementById("status");
-function show(values){for(const key of Object.keys(DEFAULTS))form.elements[key].value=values[key]||DEFAULTS[key];}
-chrome.storage.sync.get("snapflowTabTargets",data=>show({...DEFAULTS,...(data.snapflowTabTargets||{})}));
-form.addEventListener("submit",event=>{
- event.preventDefault();const values={};
- for(const key of Object.keys(DEFAULTS)){
-  const raw=form.elements[key].value.trim();
-  try{const url=new URL(raw);if(url.protocol!=="https:")throw new Error();values[key]=url.href;}
-  catch{status.textContent="Please enter a valid HTTPS URL for all three tabs.";status.style.color="#ff9a9a";form.elements[key].focus();return;}
- }
- chrome.storage.sync.set({snapflowTabTargets:values},()=>{if(chrome.runtime.lastError){status.textContent=chrome.runtime.lastError.message;status.style.color="#ff9a9a";}else{status.textContent="Saved. Your shortcuts will use these tabs.";status.style.color="#8fe2bd";}});
+const DEFAULTS = {
+  admin: "https://admin.fattakse.in/admin/master-product/list",
+  google: "",
+  gemini: ""
+};
+const form = document.getElementById("settings");
+const status = document.getElementById("status");
+
+function show(values = {}) {
+  for (const key of Object.keys(DEFAULTS)) {
+    form.elements[key].value = values[key] ?? DEFAULTS[key];
+  }
+}
+
+function setStatus(message, isError = false) {
+  status.textContent = message;
+  status.style.color = isError ? "#ff9a9a" : "#8fe2bd";
+}
+
+chrome.storage.sync.get("snapflowTabTargets", data => {
+  show(data.snapflowTabTargets || {});
 });
-document.getElementById("reset").addEventListener("click",()=>{show(DEFAULTS);chrome.storage.sync.set({snapflowTabTargets:DEFAULTS},()=>{status.textContent="Default tabs restored.";status.style.color="#8fe2bd";});});
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const values = {};
+
+  for (const key of Object.keys(DEFAULTS)) {
+    const raw = form.elements[key].value.trim();
+    if (!raw) {
+      if (key === "admin") {
+        setStatus("Alt + 1 needs a primary work-tab URL.", true);
+        form.elements[key].focus();
+        return;
+      }
+      values[key] = "";
+      continue;
+    }
+
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:") throw new Error("HTTPS required");
+      values[key] = url.href;
+    } catch {
+      setStatus("Enter a valid HTTPS URL, or leave an optional destination blank.", true);
+      form.elements[key].focus();
+      return;
+    }
+  }
+
+  chrome.storage.sync.set({ snapflowTabTargets: values }, () => {
+    if (chrome.runtime.lastError) setStatus(chrome.runtime.lastError.message, true);
+    else setStatus("Saved. Your configured shortcuts are ready.");
+  });
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  show(DEFAULTS);
+  chrome.storage.sync.set({ snapflowTabTargets: DEFAULTS }, () => {
+    if (chrome.runtime.lastError) setStatus(chrome.runtime.lastError.message, true);
+    else setStatus("Defaults restored. Optional destinations are blank.");
+  });
+});
