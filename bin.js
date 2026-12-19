@@ -19,20 +19,22 @@ async function load() {
       const empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "Your bin is empty. Hover over or click an image and press Alt + C."; grid.append(empty);
       return;
     }
-    const selected = await chrome.storage.local.get("snapflowBinSelectedCache");
+    const state = await send("SNAPFLOW_BIN_STATUS");
+    sequenceInput.checked = state.sequence;
+    const selectedId = state.selectedId;
     for (const image of result.images) {
       const card = document.createElement("article");
-      card.className = "item" + (selected.snapflowBinSelectedCache === image.id ? " selected" : "");
+      card.className = "item" + (selectedId === image.id ? " selected" : "");
       card.tabIndex = 0;
       const preview = document.createElement("img"); preview.src = image.dataUrl; preview.alt = image.name;
       const label = document.createElement("p"); label.textContent = new Date(image.createdAt).toLocaleString();
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove";
       card.addEventListener("click", async event => {
         if (event.target === remove) return;
-        try { await send("SNAPFLOW_BIN_SELECT", { id: image.id }); await chrome.storage.local.set({ snapflowBinSelectedCache: image.id }); await load(); status("Selected image for Alt + V."); } catch (error) { status(error.message, true); }
+        try { await send("SNAPFLOW_BIN_SELECT", { id: image.id }); await load(); status("Selected image for Alt + V."); } catch (error) { status(error.message, true); }
       });
       card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); card.click(); } });
-      remove.addEventListener("click", async () => { try { await send("SNAPFLOW_BIN_REMOVE", { id: image.id }); const saved = await chrome.storage.local.get("snapflowBinSelectedCache"); if (saved.snapflowBinSelectedCache === image.id) await chrome.storage.local.remove("snapflowBinSelectedCache"); await load(); status("Image removed."); } catch (error) { status(error.message, true); } });
+      remove.addEventListener("click", async () => { try { await send("SNAPFLOW_BIN_REMOVE", { id: image.id }); const saved = await chrome.storage.local.get("snapflowBinSelectedCache"); await load(); status("Image removed."); } catch (error) { status(error.message, true); } });
       card.append(preview, label, remove); grid.append(card);
     }
   } catch (error) { status(error.message, true); }
