@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SnapFlow — Product Image Workflow Assistant",
-  "version": "1.8.0",
-  "description": "Fast product image search, copy, and refinement workflow.",
+  "version": "1.9.0",
+  "description": "Customizable browser shortcuts and product image workflow tools.",
   "permissions": [
     "clipboardRead",
     "clipboardWrite",
@@ -19,6 +19,24 @@
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "commands": {
+    "website-1": {
+      "suggested_key": { "default": "Alt+Shift+1" },
+      "description": "Open custom website shortcut 1"
+    },
+    "website-2": {
+      "suggested_key": { "default": "Alt+Shift+2" },
+      "description": "Open custom website shortcut 2"
+    },
+    "website-3": {
+      "suggested_key": { "default": "Alt+Shift+3" },
+      "description": "Open custom website shortcut 3"
+    },
+    "website-4": {
+      "suggested_key": { "default": "Alt+Shift+4" },
+      "description": "Open custom website shortcut 4"
+    }
   },
   "content_scripts": [
     {

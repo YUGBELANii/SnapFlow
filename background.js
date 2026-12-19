@@ -1,101 +1,131 @@
-const DEFAULT_TARGETS = {
-  admin: "",
-  google: "",
-  gemini: ""
-};
-const FIXED_TARGETS = {
-  geminiDirect: "https://gemini.google.com/app",
-  chatgpt: "https://chatgpt.com/"
+const DEFAULT_WEBSITE_SHORTCUTS = {
+  "1": { name: "", url: "" },
+  "2": { name: "", url: "" },
+  "3": { name: "", url: "" },
+  "4": { name: "", url: "" }
 };
 
 function normalizeTargetUrl(value) {
-  try { const u = new URL(value); return u.protocol === "https:" ? u : null; }
-  catch { return null; }
+  try {
+    const url = new URL(String(value || "").trim());
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
-async function getTargetUrl(name) {
-  if (FIXED_TARGETS[name]) return FIXED_TARGETS[name];
-  const data = await chrome.storage.sync.get("snapflowTabTargets");
-  const saved = data.snapflowTabTargets?.[name];
-  const candidate = saved ?? DEFAULT_TARGETS[name];
-  return normalizeTargetUrl(candidate)?.href || null;
+async function ensureSettingsMigration() {
+  const data = await chrome.storage.sync.get(["snapflowWebsiteShortcuts", "snapflowTabTargets"]);
+  if (data.snapflowWebsiteShortcuts) return;
+
+  const old = data.snapflowTabTargets || {};
+  await chrome.storage.sync.set({
+    snapflowWebsiteShortcuts: {
+      "1": { name: old.admin ? "Previous primary work tab" : "", url: normalizeTargetUrl(old.admin) || "" },
+      "2": { name: old.google ? "Previous image-search tab" : "", url: normalizeTargetUrl(old.google) || "" },
+      "3": { name: old.gemini ? "Previous AI workspace tab" : "", url: normalizeTargetUrl(old.gemini) || "" },
+      "4": { name: "", url: "" }
+    }
+  });
 }
 
 function sameTargetTab(tabUrl, targetUrl) {
   try {
-    const tab = new URL(tabUrl), target = new URL(targetUrl);
+    const tab = new URL(tabUrl);
+    const target = new URL(targetUrl);
     return tab.origin === target.origin &&
-      (tab.pathname === target.pathname || tab.pathname.startsWith(target.pathname.endsWith("/") ? target.pathname : target.pathname + "/"));
-  } catch { return false; }
-}
-function isGoogleImages(url) {
-  try {
-    const u = new URL(url);
-    const host = u.hostname === "google.com" || u.hostname === "images.google.com" || u.hostname.startsWith("www.google.");
-    return host && (u.hostname === "images.google.com" ||
-      (u.pathname === "/search" && (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
-  } catch { return false; }
-}
-function focusTab(tab, sendResponse) {
-  chrome.windows.update(tab.windowId, { focused: true }, () => {
-    chrome.tabs.update(tab.id, { active: true }, () => {
-      if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-      else sendResponse({ok:true});
-    });
-  });
+      (tab.pathname === target.pathname ||
+       tab.pathname.startsWith(target.pathname.endsWith("/") ? target.pathname : target.pathname + "/"));
+  } catch {
+    return false;
+  }
 }
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type === "SNAPFLOW_SEARCH") {
-    const query = String(message.query || "").trim();
-    if (!query) { sendResponse({ok:false,error:"Select a product name first."}); return; }
-    const url = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query);
-    chrome.tabs.query({}).then(tabs => {
-      const matches = tabs.filter(t => t.url && isGoogleImages(t.url));
-      const tab = matches.find(t => t.windowId === sender.tab?.windowId) || matches[0];
-      if (tab) {
-        chrome.tabs.update(tab.id, {url,active:true}, () => {
-          if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-          else chrome.windows.update(tab.windowId,{focused:true},()=>sendResponse({ok:true}));
-        });
-      } else {
-        chrome.tabs.create({url,active:true,windowId:sender.tab?.windowId}, () => {
-          if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-          else sendResponse({ok:true});
-        });
-      }
-    }).catch(e=>sendResponse({ok:false,error:e.message}));
-    return true;
+function isGoogleSearchTab(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname === "google.com" ||
+      url.hostname.endsWith(".google.com") ||
+      url.hostname === "google.co.in" ||
+      url.hostname.endsWith(".google.co.in");
+    return host && url.pathname === "/search" &&
+      !url.searchParams.has("tbm") && url.searchParams.get("udm") !== "2";
+  } catch {
+    return false;
+  }
+}
+
+async function runSearch(query, createNewTab, senderTab) {
+  const cleanQuery = String(query || "").trim();
+  if (!cleanQuery) return { ok: false, error: "Select some text before searching." };
+
+  const url = "https://www.google.com/search?q=" + encodeURIComponent(cleanQuery);
+  if (createNewTab) {
+    await chrome.tabs.create({ url, active: true, windowId: senderTab?.windowId });
+    return { ok: true };
   }
 
-  if (message?.type !== "SNAPFLOW_SWITCH") return;
-  const allowed = ["admin","google","gemini","geminiDirect","chatgpt"];
-  if (!allowed.includes(message.target)) { sendResponse({ok:false,error:"Unknown shortcut target."}); return; }
+  const tabs = await chrome.tabs.query({});
+  const matches = tabs.filter(tab => tab.url && isGoogleSearchTab(tab.url));
+  const existing = matches.find(tab => tab.windowId === senderTab?.windowId) || matches[0];
+  if (existing) {
+    await chrome.tabs.update(existing.id, { url, active: true });
+    await chrome.windows.update(existing.windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url, active: true, windowId: senderTab?.windowId });
+  }
+  return { ok: true };
+}
 
-  (async () => {
-    const targetUrl = await getTargetUrl(message.target);
-    if (!targetUrl) {
-      const label = message.target === "admin" ? "Alt + 1 primary work tab" : message.target === "google" ? "Alt + 2 image-search tab" : "Alt + 3 AI workspace tab";
-      sendResponse({ok:false,error:label + " isn't configured. Open SnapFlow settings to add its HTTPS URL."});
-      return;
-    }
-    const target = new URL(targetUrl);
-    const tabs = await chrome.tabs.query({});
-    const matches = tabs.filter(t => t.url && (
-      message.target === "admin" && target.hostname === "admin.fattakse.in"
-        ? (() => { try { const a=new URL(t.url); return a.origin===target.origin && a.pathname.startsWith("/admin/master-product/"); } catch { return false; } })()
-        : sameTargetTab(t.url,targetUrl)
-    ));
-    if (message.target === "admin" && matches.length > 1) {
-      sendResponse({ok:false,error:"Multiple tabs match your configured primary tab. Please switch manually."});
-      return;
-    }
-    const tab = matches.find(t=>t.windowId===sender.tab?.windowId) || matches[0];
-    if (tab) { focusTab(tab,sendResponse); return; }
-    chrome.tabs.create({url:targetUrl,active:true,windowId:sender.tab?.windowId}, () => {
-      if(chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-      else sendResponse({ok:true});
-    });
-  })().catch(e=>sendResponse({ok:false,error:e.message}));
+async function openWebsiteShortcut(number, activeTab) {
+  const data = await chrome.storage.sync.get("snapflowWebsiteShortcuts");
+  const item = data.snapflowWebsiteShortcuts?.[String(number)] || DEFAULT_WEBSITE_SHORTCUTS[String(number)];
+  const url = normalizeTargetUrl(item?.url);
+  if (!url) {
+    try {
+      await chrome.tabs.sendMessage(activeTab.id, {
+        type: "SNAPFLOW_TOAST",
+        message: "Website shortcut " + number + " isn't configured. Set it in SnapFlow settings.",
+        error: true
+      });
+    } catch {}
+    return;
+  }
+
+  const tabs = await chrome.tabs.query({});
+  const matches = tabs.filter(tab => tab.url && sameTargetTab(tab.url, url));
+  const existing = matches.find(tab => tab.windowId === activeTab.windowId) || matches[0];
+  if (existing) {
+    await chrome.windows.update(existing.windowId, { focused: true });
+    await chrome.tabs.update(existing.id, { active: true });
+  } else {
+    await chrome.tabs.create({ url, active: true, windowId: activeTab.windowId });
+  }
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  ensureSettingsMigration().catch(error => console.warn("[SnapFlow] Settings migration failed:", error));
+});
+chrome.runtime.onStartup.addListener(() => {
+  ensureSettingsMigration().catch(error => console.warn("[SnapFlow] Settings migration failed:", error));
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type !== "SNAPFLOW_SEARCH") return;
+  runSearch(message.query, Boolean(message.newTab), sender.tab)
+    .then(sendResponse)
+    .catch(error => sendResponse({ ok: false, error: error.message || "Google Search failed." }));
   return true;
+});
+
+chrome.commands.onCommand.addListener(async command => {
+  if (!command.startsWith("website-")) return;
+  try {
+    await ensureSettingsMigration();
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    await openWebsiteShortcut(command.slice("website-".length), tab);
+  } catch (error) {
+    console.warn("[SnapFlow] Website shortcut failed:", command, error);
+  }
 });

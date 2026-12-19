@@ -12,25 +12,61 @@
     <img class="mark" src="logo.svg" alt="SnapFlow logo" width="58" height="58">
     <div>
       <p class="eyebrow">SNAPFLOW SETTINGS</p>
-      <h1>Choose your tabs</h1>
-      <p class="sub">Configure the destinations used by your quick-switch shortcuts.</p>
+      <h1>Make SnapFlow yours</h1>
+      <p class="sub">Choose the websites and prompt used by your shortcuts.</p>
     </div>
   </header>
 
   <form id="settings" novalidate>
-    <label for="admin">Alt + 1 <span>Primary work tab · optional, blank until you configure it</span>
-      <input id="admin" name="admin" type="url" placeholder="">
-    </label>
-    <label for="google">Alt + 2 <span>Image-search tab · optional, blank until you configure it</span>
-      <input id="google" name="google" type="url" placeholder="">
-    </label>
-    <label for="gemini">Alt + 3 <span>AI workspace tab · optional, blank until you configure it</span>
-      <input id="gemini" name="gemini" type="url" placeholder="">
-    </label>
-    <div class="note">Enter a complete HTTPS URL for any tab you want to configure. Leave a field empty to disable that tab shortcut. SnapFlow reuses an open tab on the same website and path, or opens the saved URL. The direct Alt + Shift + P (Gemini) and Alt + Shift + G (ChatGPT) shortcuts remain available independently.</div>
+    <section class="settings-section" aria-labelledby="websites-title">
+      <div class="section-heading">
+        <p class="eyebrow">YOUR DESTINATIONS</p>
+        <h2 id="websites-title">Custom website shortcuts</h2>
+        <p class="sub">Assign any HTTPS website to a shortcut. Gemini, ChatGPT, image tools, GitHub or your own tools are all treated the same.</p>
+      </div>
+      <div class="website-grid">
+        <div class="website-field">
+          <label for="name1">Shortcut 1 <kbd>Alt + Shift + 1</kbd></label>
+          <input id="name1" name="name1" type="text" maxlength="40" placeholder="Website name (optional)">
+          <input id="url1" name="url1" type="url" placeholder="https://example.com">
+        </div>
+        <div class="website-field">
+          <label for="name2">Shortcut 2 <kbd>Alt + Shift + 2</kbd></label>
+          <input id="name2" name="name2" type="text" maxlength="40" placeholder="Website name (optional)">
+          <input id="url2" name="url2" type="url" placeholder="https://example.com">
+        </div>
+        <div class="website-field">
+          <label for="name3">Shortcut 3 <kbd>Alt + Shift + 3</kbd></label>
+          <input id="name3" name="name3" type="text" maxlength="40" placeholder="Website name (optional)">
+          <input id="url3" name="url3" type="url" placeholder="https://example.com">
+        </div>
+        <div class="website-field">
+          <label for="name4">Shortcut 4 <kbd>Alt + Shift + 4</kbd></label>
+          <input id="name4" name="name4" type="text" maxlength="40" placeholder="Website name (optional)">
+          <input id="url4" name="url4" type="url" placeholder="https://example.com">
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section prompt-section" aria-labelledby="prompt-title">
+      <div class="section-heading">
+        <p class="eyebrow">PERSONAL WORKFLOW</p>
+        <h2 id="prompt-title">Custom prompt</h2>
+        <p class="sub">Alt + P inserts this text into the focused or first visible text editor on the current supported page. It never submits the prompt.</p>
+      </div>
+      <label class="toggle-row" for="promptEnabled">
+        <span><strong>Enable prompt shortcut</strong><small>Turn Alt + P on or off without deleting your prompt.</small></span>
+        <input id="promptEnabled" name="promptEnabled" type="checkbox">
+      </label>
+      <label for="promptText">Your prompt</label>
+      <textarea id="promptText" name="promptText" rows="5" maxlength="4000" placeholder="Write the prompt you want SnapFlow to insert..."></textarea>
+      <p class="hint">A default image-refinement prompt is provided. You can replace it with your own instructions at any time.</p>
+    </section>
+
+    <div class="note">Only HTTPS website URLs are accepted. Leave a URL empty to disable that website shortcut. Existing saved Alt + 1/2/3 destinations are migrated into slots 1/2/3 the first time these settings load. Search and prompt shortcuts work on SnapFlow-supported pages only in this version. The old dedicated Gemini and ChatGPT opening shortcuts are replaced by configurable website slots.</div>
     <div class="actions">
-      <button type="button" class="secondary" id="reset">Restore defaults</button>
-      <button type="submit">Save tab settings</button>
+      <button type="button" class="secondary" id="reset">Clear settings</button>
+      <button type="submit">Save settings</button>
     </div>
     <p id="status" role="status" aria-live="polite"></p>
   </form>
@@ -42,21 +78,19 @@
       <p class="sub">A quick guide to every SnapFlow control.</p>
     </div>
     <div class="shortcut-group">
-      <h3>Tab navigation</h3>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>1</kbd><span>Open or focus primary work tab <small>Configurable · optional</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>2</kbd><span>Open or focus image-search tab <small>Configurable · optional</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>3</kbd><span>Open or focus AI workspace tab <small>Configurable · optional</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd><span>Open or focus Gemini <small>Fixed destination</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd><span>Open or focus ChatGPT <small>Fixed destination</small></span></div>
+      <h3>Search and navigation</h3>
+      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>S</kbd><span>Search selected text in an existing Google Search tab <small>Opens a new Google tab if none exists</small></span></div>
+      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd><span>Search selected text in a new Google tab <small>Always creates a new tab</small></span></div>
+      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>1–4</kbd><span>Open or focus your four custom websites <small>Each destination is user-defined</small></span></div>
     </div>
     <div class="shortcut-group">
       <h3>Image workflow</h3>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd><span>Search selected product text in Google Images <small>Requires selected text</small></span></div>
       <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>C</kbd><span>Copy hovered or clicked image <small>Copies image data to clipboard</small></span></div>
       <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>V</kbd><span>Paste clipboard image <small>Into a compatible editor or file input</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>P</kbd><span>Insert the Gemini refinement prompt <small>Does not send the prompt</small></span></div>
+      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>P</kbd><span>Insert your custom prompt <small>Enabled or disabled in settings; never submits</small></span></div>
       <div class="shortcut-row"><kbd>Esc</kbd><span>Clear the selected image</span></div>
     </div>
+    <p class="hint">If a shortcut is unavailable or conflicts with your browser or operating system, review or change it at <code>chrome://extensions/shortcuts</code>.</p>
   </section>
 
   <footer>Made by <a href="https://yugbelanii.vercel.app" target="_blank" rel="noopener noreferrer">Yug Belani</a> <span aria-hidden="true">·</span> <a href="https://yugbelanii.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio</a></footer>
