@@ -32,7 +32,6 @@ Ambiguity protection: Alt+1 refuses to guess when multiple matching Fattakse tab
 
 SnapFlow rebrand: added extension logo/icons and automatic Google Images tab creation for Alt+2 when no matching tab exists.
 
-
 ## v1.7.1
 
 - Added Alt+Shift+P to open or focus Gemini.
@@ -40,10 +39,18 @@ SnapFlow rebrand: added extension logo/icons and automatic Google Images tab cre
 - Preserved Alt+P as the separate Gemini prompt-insertion shortcut.
 - Updated the SnapFlow icon to the image-thumbnail and cursor identity.
 
-
 ## v1.8.0
 
 - Added an options page to configure the destinations used by Alt+1, Alt+2 and Alt+3.
 - Added synced storage for user-selected HTTPS destinations.
-- Quick-switch now reuses a tab matching the configured website and path, or opens the saved destination.
+- Quick-switch reuses a tab matching the configured website and path, or opens the saved destination.
 - Kept Alt+Shift+P (Gemini) and Alt+Shift+G (ChatGPT) as direct shortcuts.
+
+## v1.9.0 (feature branch)
+
+- Replaced purpose-specific tab destinations with four user-defined website slots on Alt+Shift+1–4.
+- Added migration of saved v1.8.0 destinations into the first three new slots.
+- Changed selected-text search to Google Search All results: Alt+S reuses an existing Google Search tab; Alt+Shift+S always opens a new tab.
+- Removed dedicated Gemini and ChatGPT opening shortcuts; either service can be assigned to any website slot.
+- Added an editable custom prompt and an enable/disable control for Alt+P.
+- Kept the existing Alt+C image-copy, Alt+V image-paste, and Escape selection-clear workflow.
