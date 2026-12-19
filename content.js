@@ -227,26 +227,26 @@
       toast("Image added to file input");
       return;
     }
-    const editor = active?.isContentEditable ? active : active?.closest?.('[contenteditable="true"]');
-    if (editor) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        editor.focus();
-        if (document.execCommand("insertImage", false, reader.result)) toast("Image pasted");
-        else {
-          chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
-          toast("Editor rejected image · sequence stopped", true);
-        }
-      };
-      reader.onerror = () => {
-        chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
-        toast("Could not read image · sequence stopped", true);
-      };
-      reader.readAsDataURL(blob);
-      return;
+
+    // Browsers do not allow extensions to synthesize a trusted Ctrl+V.
+    // Put the selected image on the real OS/browser clipboard so the user's
+    // next native Ctrl+V is handled by the target editor (WhatsApp included).
+    try {
+      const png = blob.type === "image/png" ? blob : await createImageBitmap(blob).then(bitmap => {
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext("2d").drawImage(bitmap, 0, 0);
+        bitmap.close();
+        return new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image conversion failed")), "image/png"));
+      });
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      toast("Image ready on clipboard · press Ctrl+V to paste");
+    } catch (error) {
+      console.warn("[SnapFlow] Clipboard write failed", error);
+      chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
+      toast("Couldn't write image to clipboard · sequence stopped", true);
     }
-    chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
-    toast("Use native Ctrl+V in this editor · sequence stopped", true);
   }
 
   function toast(message, error = false) {
