@@ -33,8 +33,8 @@ SnapFlow is a Chromium/Brave extension for user-controlled browser workflows. It
 
 | Shortcut | Action |
 |---|---|
-| Ctrl + Shift + V | Start bulk paste mode and prepare the first image. |
-| Ctrl + V | Paste the prepared image; in bulk mode, the next image is prepared after the paste event. |
+| Ctrl + Shift + V | Start or resume bulk paste mode and prepare the next unadvanced image. |
+| Ctrl + V | Paste the prepared image; the next image is prepared after the browser paste event is observed. |
 
 - Press Alt + C on a hovered or clicked image to copy it and save a local copy in the Clipboard Bin.
 - Open the SnapFlow toolbar button to preview saved images, select the image Alt + V should paste, remove individual images, or clear the bin. SnapFlow's image shortcuts are available on supported pages including WhatsApp Web.
