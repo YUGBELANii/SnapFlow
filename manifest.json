@@ -7,7 +7,9 @@
     "clipboardRead",
     "clipboardWrite",
     "tabs",
-    "storage"
+    "storage",
+    "activeTab",
+    "scripting"
   ],
   "host_permissions": [
     "https://admin.fattakse.in/*",
@@ -22,20 +24,34 @@
   },
   "commands": {
     "website-1": {
-      "suggested_key": { "default": "Alt+Shift+1" },
+      "suggested_key": {
+        "default": "Alt+Shift+1"
+      },
       "description": "Open custom website shortcut 1"
     },
     "website-2": {
-      "suggested_key": { "default": "Alt+Shift+2" },
+      "suggested_key": {
+        "default": "Alt+Shift+2"
+      },
       "description": "Open custom website shortcut 2"
     },
     "website-3": {
-      "suggested_key": { "default": "Alt+Shift+3" },
+      "suggested_key": {
+        "default": "Alt+Shift+3"
+      },
       "description": "Open custom website shortcut 3"
     },
     "website-4": {
-      "suggested_key": { "default": "Alt+Shift+4" },
+      "suggested_key": {
+        "default": "Alt+Shift+4"
+      },
       "description": "Open custom website shortcut 4"
+    },
+    "search-reuse": {
+      "description": "Search selected text in an existing Google Search tab"
+    },
+    "search-new": {
+      "description": "Search selected text in a new Google Search tab"
     }
   },
   "content_scripts": [
@@ -48,8 +64,12 @@
         "https://chatgpt.com/*",
         "https://chat.openai.com/*"
       ],
-      "js": ["content.js"],
-      "css": ["styles.css"],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
       "run_at": "document_idle"
     }
   ],
