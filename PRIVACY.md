@@ -23,14 +23,13 @@ Selected search text is included in the Google Search URL only when you invoke a
 
 - `tabs`: locate, focus, or open configured website and Google Search tabs.
 - `storage`: save your website shortcuts and custom prompt in browser extension storage.
-- `activeTab` and `scripting`: read selected text or insert your prompt in the active tab after you invoke the corresponding keyboard shortcut.
 - `clipboardRead`: read image data from the clipboard when you invoke Alt + V.
 - `clipboardWrite`: write the selected image to the clipboard when you invoke Alt + C.
-- Configured host permissions: support existing image workflow scripts on the listed Fattakse, Google, Gemini, and ChatGPT pages. Custom website shortcuts do not require broad page access merely to open or focus those websites.
+- Configured host permissions: support existing image workflow, search, and prompt scripts on Fattakse Admin, Google, Gemini, and ChatGPT pages. Search and prompt keyboard listeners are not injected into every website in this migration.
 
 ## Third-party services
 
-A search shortcut sends the search query to Google. If you choose to submit an inserted prompt or paste an image into another service, that service handles the content under its own privacy policy.
+A search shortcut sends the selected query to Google. If you choose to submit an inserted prompt or paste an image into another service, that service handles the content under its own privacy policy.
 
 ## User control
 
