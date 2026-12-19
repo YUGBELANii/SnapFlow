@@ -7,9 +7,7 @@
     "clipboardRead",
     "clipboardWrite",
     "tabs",
-    "storage",
-    "activeTab",
-    "scripting"
+    "storage"
   ],
   "host_permissions": [
     "https://admin.fattakse.in/*",
@@ -23,14 +21,6 @@
     "service_worker": "background.js"
   },
   "commands": {
-    "search-reuse": {
-      "suggested_key": { "default": "Alt+S" },
-      "description": "Search selected text in an existing Google tab"
-    },
-    "search-new": {
-      "suggested_key": { "default": "Alt+Shift+S" },
-      "description": "Search selected text in a new Google tab"
-    },
     "website-1": {
       "suggested_key": { "default": "Alt+Shift+1" },
       "description": "Open custom website shortcut 1"
@@ -46,10 +36,6 @@
     "website-4": {
       "suggested_key": { "default": "Alt+Shift+4" },
       "description": "Open custom website shortcut 4"
-    },
-    "insert-prompt": {
-      "suggested_key": { "default": "Alt+P" },
-      "description": "Insert your saved custom prompt into the active editor"
     }
   },
   "content_scripts": [
