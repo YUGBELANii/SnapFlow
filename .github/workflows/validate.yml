@@ -22,8 +22,10 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check background.js
+          node --check clipboard-bin.js
           node --check content.js
           node --check options.js
+          node --check bin.js
 
       - name: Validate manifest and default shortcut limits
         run: |
