@@ -25,9 +25,24 @@ SnapFlow is a Chromium/Brave extension for user-controlled browser workflows. It
 | Alt + Shift + 3 | Open or focus your configured website shortcut 3. |
 | Alt + Shift + 4 | Open or focus your configured website shortcut 4. |
 | Alt + C | Copy the hovered or clicked image as PNG data. |
-| Alt + V | Paste clipboard image data into a compatible editor or file input. |
+| Alt + V | Put the selected Clipboard Bin image on the native clipboard for one Ctrl + V paste. |
 | Alt + P | Insert your saved custom prompt into the active page editor, if enabled. |
-| Esc | Clear the selected image. |
+| Esc | Clear the selected image and cancel sequential paste. |
+
+## Clipboard Bin
+
+| Shortcut | Action |
+|---|---|
+| Ctrl + Shift + V | Start or resume bulk paste mode and prepare the next unadvanced image. |
+| Ctrl + V | Paste the prepared image; the next image is prepared after the browser paste event is observed. |
+
+- Press Alt + C on a hovered or clicked image to copy it and save a local copy in the Clipboard Bin.
+- Open the SnapFlow toolbar button to preview saved images, select the image Alt + V should paste, remove individual images, or clear the bin. SnapFlow's image shortcuts are available on supported pages including WhatsApp Web.
+- The bin stores up to **10 images** in extension-owned IndexedDB. When full, remove an image before adding another. Images stay in this browser until removed or cleared.
+- If no image is selected, Alt + V uses the newest saved image. For rich-text editors (including WhatsApp Web), press Ctrl + V after SnapFlow confirms the image is on the clipboard; browser extensions cannot synthesize a trusted paste keystroke.
+- Bulk paste uses a chronological snapshot of the bin. Ctrl + Shift + V starts or resumes the sequence; Ctrl + V advances after a browser paste event is observed. If the next image is still preparing, wait for the ready message before pressing Ctrl + V again. Press Esc to cancel.
+- A browser paste event does not prove that the destination accepted or uploaded the attachment. Verify the images in the destination before sending.
+- If the bin is empty, Alt + V retains the original system-clipboard paste behaviour.
 
 ## Configure website shortcuts
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SnapFlow — Product Image Workflow Assistant",
   "version": "1.9.0",
-  "description": "Customizable browser shortcuts and product image workflow tools.",
+  "description": "Customizable browser shortcuts, image copying, and a multi-image Clipboard Bin.",
   "permissions": [
     "clipboardRead",
     "clipboardWrite",
@@ -17,7 +17,8 @@
     "https://*.google.co.in/*",
     "https://gemini.google.com/*",
     "https://chatgpt.com/*",
-    "https://chat.openai.com/*"
+    "https://chat.openai.com/*",
+    "https://web.whatsapp.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -62,7 +63,8 @@
         "https://*.google.co.in/*",
         "https://gemini.google.com/*",
         "https://chatgpt.com/*",
-        "https://chat.openai.com/*"
+        "https://chat.openai.com/*",
+        "https://web.whatsapp.com/*"
       ],
       "js": [
         "content.js"
@@ -86,7 +88,8 @@
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
       "48": "icons/icon48.png"
-    }
+    },
+    "default_popup": "bin.html"
   },
   "options_ui": {
     "page": "options.html",

@@ -28,7 +28,7 @@ function showSettings(data = {}) {
 
 function setStatus(message, isError = false) {
   status.textContent = message;
-  status.style.color = isError ? "#ff9a9a" : "#8fe2bd";
+  status.style.color = isError ? "#f08d98" : "#a3e635";
 }
 
 async function loadSettings() {

@@ -1,3 +1,5 @@
+importScripts("clipboard-bin.js");
+
 const DEFAULT_WEBSITE_SHORTCUTS = {
   "1": { name: "", url: "" },
   "2": { name: "", url: "" },

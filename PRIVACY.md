@@ -14,6 +14,7 @@ When you invoke a shortcut, SnapFlow may process:
 - Selected text, to build a Google Search URL.
 - The image you hover over or click, to copy image data to the browser clipboard.
 - Image data already on your clipboard, to attempt pasting into the current page.
+- Images you copy with Alt + C, which SnapFlow stores locally in its extension-owned IndexedDB Clipboard Bin until you remove them or clear the bin.
 - Open tab URLs, to find and focus a website you configured.
 - Your saved website URLs and custom prompt, stored in Chrome synced extension storage.
 
@@ -23,6 +24,7 @@ Selected search text is included in the Google Search URL only when you invoke a
 
 - `tabs`: locate, focus, or open configured website and Google Search tabs.
 - `storage`: save your website shortcuts and custom prompt in browser extension storage.
+- Clipboard Bin storage: keep copied image data locally in IndexedDB. Images are not uploaded to a server; the bin supports up to 50 items and can be cleared from the toolbar popup.
 - `activeTab` and `scripting`: read the current selection only after you invoke a global search shortcut, avoiding persistent access to every website.
 - `clipboardRead`: read image data from the clipboard when you invoke Alt + V.
 - `clipboardWrite`: write the selected image to the clipboard when you invoke Alt + C.

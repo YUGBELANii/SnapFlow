@@ -2,7 +2,7 @@
   if (window.__snapFlowLoaded) return;
   window.__snapFlowLoaded = true;
   const DEFAULT_PROMPT = "Regenerate this image in clear resolution and change the background to white and fix the product positioning!";
-  let hovered = null, selected = null, toastTimer;
+  let hovered = null, selected = null, toastTimer, bulkPasteArmed = false, bulkPasteActive = false, bulkAdvanceRunning = false;
   let promptShortcutEnabled = true;
   chrome.storage.sync.get("snapflowPromptEnabled", data => {
     promptShortcutEnabled = data.snapflowPromptEnabled !== false;
@@ -63,17 +63,78 @@
       await copyImage(img);
       return;
     }
+    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && key === "v") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      try {
+        const started = await new Promise((resolve, reject) => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_START" }, result => {
+          if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+          else if (!result?.ok) reject(new Error(result?.error || "Could not start bulk paste."));
+          else resolve(result);
+        }));
+        bulkPasteActive = true;
+        bulkPasteArmed = false;
+        await pasteImage();
+        toast((started.resumed ? "Bulk paste resumed" : "Bulk paste started") + " · image " + (started.progress + 1) + " of " + started.total);
+      } catch (error) {
+        toast(error.message, true);
+      }
+      return;
+    }
+    // While the next image is being prepared, block Ctrl+V rather than
+    // allowing the OS clipboard's previous image to be pasted a second time.
+    // The user can press Ctrl+V again once the ready toast appears.
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && key === "v" && bulkPasteActive && !bulkPasteArmed) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toast("Next image is preparing · press Ctrl+V when ready", true);
+      return;
+    }
     if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "v") {
       e.preventDefault();
       e.stopImmediatePropagation();
       await pasteImage();
       return;
     }
-    if (e.key === "Escape" && selected) {
-      selected.classList.remove("snapflow-selected");
-      selected = null;
-      toast("Selection cleared");
+    if (e.key === "Escape") {
+      bulkPasteArmed = false;
+      bulkPasteActive = false;
+      if (selected) {
+        selected.classList.remove("snapflow-selected");
+        selected = null;
+        toast("Selection cleared · sequence cancelled");
+      }
     }
+  }, true);
+
+  document.addEventListener("paste", () => {
+    if (!bulkPasteActive || !bulkPasteArmed || bulkAdvanceRunning) return;
+    // The native paste event means the browser has already read the current
+    // clipboard payload. Advance immediately; no arbitrary 120 ms timer.
+    bulkPasteArmed = false;
+    bulkAdvanceRunning = true;
+    (async () => {
+      try {
+        const result = await new Promise((resolve, reject) => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_COMMIT" }, response => {
+          if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+          else if (!response?.ok) reject(new Error(response?.error || "Bulk paste could not advance."));
+          else resolve(response);
+        }));
+        if (result.done) {
+          bulkPasteActive = false;
+          toast("All " + result.total + " paste events observed · verify WhatsApp attachments before sending");
+          return;
+        }
+        await pasteImage();
+        toast("Paste event observed · " + result.progress + " of " + result.total + " advanced");
+      } catch (error) {
+        // Preserve the sequence cursor so Ctrl+Shift+V can resume instead of
+        // restarting from image 1. Never claim the destination accepted it.
+        toast(error.message + " · sequence preserved; retry Ctrl+Shift+V", true);
+      } finally {
+        bulkAdvanceRunning = false;
+      }
+    })();
   }, true);
 
   chrome.runtime.onMessage.addListener(message => {
@@ -156,7 +217,19 @@
         canvas.toBlob(blobResult => blobResult ? resolve(blobResult) : reject(new Error("PNG conversion failed")), "image/png")
       );
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      toast("Image copied to clipboard");
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not prepare image for Clipboard Bin."));
+        reader.readAsDataURL(png);
+      });
+      chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_ADD", dataUrl, name: img.alt || "Copied image" }, result => {
+        if (chrome.runtime.lastError || !result?.ok) {
+          toast(result?.error || "Copied, but couldn't save to Clipboard Bin", true);
+        } else {
+          toast("Image copied · saved to Clipboard Bin");
+        }
+      });
     } catch (err) {
       console.warn("[SnapFlow]", err);
       toast("Couldn't copy image · source may block access", true);
@@ -165,46 +238,73 @@
 
   async function pasteImage() {
     try {
-      const items = await navigator.clipboard.read();
-      let blob = null;
-      for (const item of items) {
-        const type = item.types.find(value => value.startsWith("image/"));
-        if (type) {
-          blob = await item.getType(type);
-          break;
+      const result = await new Promise((resolve, reject) => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_NEXT" }, response => {
+        if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+        else resolve(response);
+      }));
+      if (result?.ok && result.dataUrl) {
+        const response = await fetch(result.dataUrl);
+        const blob = await response.blob();
+        await pasteBlob(blob);
+        return;
+      }
+      if (result?.done) {
+        toast(result.error || "Sequence complete");
+        return;
+      }
+      // Preserve the original clipboard workflow when the bin has no saved images.
+      if (result?.error?.includes("Clipboard Bin is empty")) {
+        const items = await navigator.clipboard.read();
+        let blob = null;
+        for (const item of items) {
+          const type = item.types.find(value => value.startsWith("image/"));
+          if (type) { blob = await item.getType(type); break; }
         }
-      }
-      if (!blob) {
-        toast("Clipboard has no image", true);
+        if (!blob) { toast("Clipboard has no image", true); return; }
+        await pasteBlob(blob);
         return;
       }
-      const file = new File([blob], "snapflow-image.png", { type: blob.type || "image/png" });
-      const active = document.activeElement;
-      if (active instanceof HTMLInputElement && active.type === "file") {
-        const data = new DataTransfer();
-        Array.from(active.files || []).forEach(existing => data.items.add(existing));
-        data.items.add(file);
-        active.files = data.files;
-        active.dispatchEvent(new Event("input", { bubbles: true }));
-        active.dispatchEvent(new Event("change", { bubbles: true }));
-        toast("Image added to file input");
-        return;
-      }
-      const editor = active?.isContentEditable ? active : active?.closest?.('[contenteditable="true"]');
-      if (editor) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          editor.focus();
-          if (document.execCommand("insertImage", false, reader.result)) toast("Image pasted");
-          else toast("Try native Ctrl+V", true);
-        };
-        reader.readAsDataURL(blob);
-        return;
-      }
-      toast("Use native Ctrl+V in this editor", true);
+      toast(result?.error || "Clipboard Bin unavailable", true);
     } catch (err) {
       console.warn("[SnapFlow]", err);
-      toast("Clipboard access failed · check permission", true);
+      toast("Image preparation failed · sequence preserved; retry Ctrl+Shift+V", true);
+    }
+  }
+
+  async function pasteBlob(blob) {
+    const file = new File([blob], "snapflow-image.png", { type: blob.type || "image/png" });
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement && active.type === "file") {
+      const data = new DataTransfer();
+      Array.from(active.files || []).forEach(existing => data.items.add(existing));
+      data.items.add(file);
+      active.files = data.files;
+      active.dispatchEvent(new Event("input", { bubbles: true }));
+      active.dispatchEvent(new Event("change", { bubbles: true }));
+      toast("Image added to file input");
+      return;
+    }
+
+    // Browsers do not allow extensions to synthesize a trusted Ctrl+V.
+    // Put the selected image on the real OS/browser clipboard so the user's
+    // next native Ctrl+V is handled by the target editor (WhatsApp included).
+    try {
+      const png = blob.type === "image/png" ? blob : await createImageBitmap(blob).then(bitmap => {
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext("2d").drawImage(bitmap, 0, 0);
+        bitmap.close();
+        return new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image conversion failed")), "image/png"));
+      });
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      const state = await new Promise(resolve => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_STATUS" }, resolve));
+      bulkPasteArmed = Boolean(state?.sequence);
+      toast(bulkPasteArmed ? "Bulk image ready · press Ctrl+V to paste" : "Image ready on clipboard · press Ctrl+V to paste");
+    } catch (error) {
+      console.warn("[SnapFlow] Clipboard write failed", error);
+      bulkPasteArmed = false;
+      toast("Couldn't write image to clipboard · sequence preserved; retry Ctrl+Shift+V", true);
     }
   }
 
