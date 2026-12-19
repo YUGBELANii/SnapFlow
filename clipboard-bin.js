@@ -51,6 +51,8 @@
           const images = await listImages();
           return { ok: true, images: images.sort((a, b) => b.createdAt - a.createdAt).map(({ id, dataUrl, createdAt, name }) => ({ id, dataUrl, createdAt, name })) };
         }
+        case "SNAPFLOW_BIN_STATUS":
+          return { ok: true, sequence: Boolean(await getMeta("sequence")), selectedId: await getMeta("selectedId") || "" };
         case "SNAPFLOW_BIN_SELECT":
           await setMeta("selectedId", message.id || "");
           return { ok: true };
