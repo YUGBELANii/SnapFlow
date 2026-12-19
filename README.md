@@ -47,7 +47,7 @@ Both search shortcuts use Google Search's normal **All** results, not Google Ima
 - Alt + S reuses an existing Google Search results tab (preferring one in the current window), or opens a new tab if none exists.
 - Alt + Shift + S always opens a new tab.
 - Search uses selected page text. If text is selected inside an input or textarea, SnapFlow uses that selection.
-- Search and Alt + P currently work on pages where SnapFlow's content script is enabled: Fattakse Admin, Google, Gemini, and ChatGPT. They are not injected into every website in this migration, so no broad all-sites permission is requested.
+- Search commands are global browser commands. They read the current selection only when invoked, using the temporary `activeTab` permission. Assign Alt + S and Alt + Shift + S manually at `brave://extensions/shortcuts` (or `chrome://extensions/shortcuts`); the four default shortcut slots are reserved for website shortcuts. Alt + P remains a content-script shortcut on SnapFlow-supported websites.
 
 ## Custom prompt
 
@@ -70,7 +70,7 @@ Open settings to edit the prompt and enable or disable Alt + P.
 - Some admin upload controls reject scripted file insertion; native Ctrl + V or the site's upload control may be required.
 - Browser-internal and protected pages do not allow extension content scripts.
 - Keyboard shortcuts can conflict with browser or operating-system shortcuts. Review or change them at `chrome://extensions/shortcuts`.
-- Chrome accepts at most four suggested default shortcuts per extension. SnapFlow assigns those four to the configurable website slots; search and prompt shortcuts are handled by its content script on supported pages.
+- Chrome accepts at most four suggested default shortcuts per extension. SnapFlow uses those four defaults for configurable website slots. Search commands are global but have no suggested default key; assign them manually in browser shortcut settings.
 - Always inspect images and review prompts before submitting or saving anything.
 
 ## Privacy and permissions
