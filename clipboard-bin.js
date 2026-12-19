@@ -3,6 +3,7 @@
   const DB_VERSION = 1;
   const STORE = "images";
   const META = "meta";
+  const MAX_IMAGES = 10;
   function openDB() {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -42,7 +43,7 @@
         case "SNAPFLOW_BIN_ADD": {
           if (typeof message.dataUrl !== "string" || !message.dataUrl.startsWith("data:image/")) throw new Error("Invalid image data.");
           const images = await listImages();
-          if (images.length >= 50) throw new Error("Bin is full (50 images). Remove an image before adding another.");
+          if (images.length >= MAX_IMAGES) throw new Error("Clipboard Bin is full (10 images). Remove an image before adding another.");
           const image = { id: crypto.randomUUID(), dataUrl: message.dataUrl, createdAt: Date.now(), name: message.name || "Copied image" };
           await putImage(image);
           return { ok: true, image: { id: image.id, createdAt: image.createdAt, name: image.name } };
@@ -69,8 +70,6 @@
         case "SNAPFLOW_BIN_REMOVE": {
           await deleteImage(message.id);
           if (await getMeta("selectedId") === message.id) await setMeta("selectedId", "");
-          // An active sequence is an immutable snapshot. Removing an item from
-          // the bin does not silently reorder or skip its queued image.
           return { ok: true };
         }
         case "SNAPFLOW_BIN_CLEAR":
@@ -92,8 +91,6 @@
           let ids = await getMeta("sequenceIds") || [];
           let cursor = Number(await getMeta("sequenceCursor")) || 0;
           const active = Boolean(await getMeta("sequenceActive"));
-          // START is resume-safe: keep the existing snapshot and cursor when
-          // a sequence is already active. A completed/cancelled sequence starts fresh.
           if (!active || cursor >= ids.length) {
             const images = (await listImages()).sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
             ids = images.map(image => image.id);
@@ -111,9 +108,7 @@
           const ids = await getMeta("sequenceIds") || [];
           const cursor = Number(await getMeta("sequenceCursor")) || 0;
           const pendingId = await getMeta("sequencePendingId") || "";
-          if (!pendingId || pendingId !== ids[cursor]) {
-            return { ok: false, error: "No matching prepared image is waiting for a paste event." };
-          }
+          if (!pendingId || pendingId !== ids[cursor]) return { ok: false, error: "No matching prepared image is waiting for a paste event." };
           const nextCursor = cursor + 1;
           await setMeta("sequencePendingId", "");
           await setMeta("sequenceCursor", nextCursor);
