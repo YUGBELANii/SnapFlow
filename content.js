@@ -43,7 +43,7 @@
       await insertCustomPrompt();
       return;
     }
-    if (e.altKey && !e.ctrlKey && !e.metaKey && key === "c") {
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "c") {
       e.preventDefault();
       e.stopImmediatePropagation();
       const img = hovered?.matches(":hover") ? hovered : selected;
@@ -54,7 +54,7 @@
       await copyImage(img);
       return;
     }
-    if (e.altKey && !e.ctrlKey && !e.metaKey && key === "v") {
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "v") {
       e.preventDefault();
       e.stopImmediatePropagation();
       await pasteImage();
