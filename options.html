@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111318">
   <title>SnapFlow · Settings</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
 <main class="wrap">
-  <header>
+  <header class="hero">
     <img class="mark" src="logo.svg" alt="SnapFlow logo" width="58" height="58">
-    <div>
+    <div class="hero-copy">
       <p class="eyebrow">SNAPFLOW SETTINGS</p>
       <h1>Make SnapFlow yours</h1>
       <p class="sub">Choose the websites and prompt used by your shortcuts.</p>
@@ -26,22 +27,22 @@
       </div>
       <div class="website-grid">
         <div class="website-field">
-          <label for="name1">Shortcut 1 <kbd>Alt + Shift + 1</kbd></label>
+          <label for="name1"><span>Shortcut 1</span><kbd>Alt + Shift + 1</kbd></label>
           <input id="name1" name="name1" type="text" maxlength="40" placeholder="Website name (optional)">
           <input id="url1" name="url1" type="url" placeholder="https://example.com">
         </div>
         <div class="website-field">
-          <label for="name2">Shortcut 2 <kbd>Alt + Shift + 2</kbd></label>
+          <label for="name2"><span>Shortcut 2</span><kbd>Alt + Shift + 2</kbd></label>
           <input id="name2" name="name2" type="text" maxlength="40" placeholder="Website name (optional)">
           <input id="url2" name="url2" type="url" placeholder="https://example.com">
         </div>
         <div class="website-field">
-          <label for="name3">Shortcut 3 <kbd>Alt + Shift + 3</kbd></label>
+          <label for="name3"><span>Shortcut 3</span><kbd>Alt + Shift + 3</kbd></label>
           <input id="name3" name="name3" type="text" maxlength="40" placeholder="Website name (optional)">
           <input id="url3" name="url3" type="url" placeholder="https://example.com">
         </div>
         <div class="website-field">
-          <label for="name4">Shortcut 4 <kbd>Alt + Shift + 4</kbd></label>
+          <label for="name4"><span>Shortcut 4</span><kbd>Alt + Shift + 4</kbd></label>
           <input id="name4" name="name4" type="text" maxlength="40" placeholder="Website name (optional)">
           <input id="url4" name="url4" type="url" placeholder="https://example.com">
         </div>
@@ -58,15 +59,15 @@
         <span><strong>Enable prompt shortcut</strong><small>Turn Alt + P on or off without deleting your prompt.</small></span>
         <input id="promptEnabled" name="promptEnabled" type="checkbox">
       </label>
-      <label for="promptText">Your prompt</label>
+      <label class="field-label" for="promptText">Your prompt</label>
       <textarea id="promptText" name="promptText" rows="5" maxlength="4000" placeholder="Write the prompt you want SnapFlow to insert..."></textarea>
       <p class="hint">A default image-refinement prompt is provided. You can replace it with your own instructions at any time.</p>
     </section>
 
-    <div class="note">Only HTTPS website URLs are accepted. Leave a URL empty to disable that website shortcut. Existing saved Alt + 1/2/3 destinations are migrated into slots 1/2/3 the first time these settings load. Search and prompt shortcuts work on SnapFlow-supported pages only in this version. The old dedicated Gemini and ChatGPT opening shortcuts are replaced by configurable website slots.</div>
+    <div class="note"><strong>Before you save</strong><span>Only HTTPS website URLs are accepted. Leave a URL empty to disable that website shortcut. Existing saved Alt + 1/2/3 destinations are migrated into slots 1/2/3 the first time these settings load. Search and prompt shortcuts work on SnapFlow-supported pages only in this version. The old dedicated Gemini and ChatGPT opening shortcuts are replaced by configurable website slots.</span></div>
     <div class="actions">
       <button type="button" class="secondary" id="reset">Clear settings</button>
-      <button type="submit">Save settings</button>
+      <button type="submit" class="primary">Save settings <span aria-hidden="true">↗</span></button>
     </div>
     <p id="status" role="status" aria-live="polite"></p>
   </form>
@@ -77,20 +78,22 @@
       <h2 id="shortcuts-title">Keyboard shortcuts</h2>
       <p class="sub">A quick guide to every SnapFlow control.</p>
     </div>
-    <div class="shortcut-group">
-      <h3>Search and navigation</h3>
-      <div class="shortcut-row"><kbd>Search reuse</kbd><span>Search selected text in an existing Google Search tab <small>Assign Alt + S at brave://extensions/shortcuts</small></span></div>
-      <div class="shortcut-row"><kbd>Search new</kbd><span>Search selected text in a new Google tab <small>Assign Alt + Shift + S at brave://extensions/shortcuts</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>1–4</kbd><span>Open or focus your four custom websites <small>Each destination is user-defined</small></span></div>
+    <div class="shortcut-groups">
+      <div class="shortcut-group">
+        <h3>Search and navigation</h3>
+        <div class="shortcut-row"><kbd>Search reuse</kbd><span>Search selected text in an existing Google Search tab <small>Assign Alt + S at brave://extensions/shortcuts</small></span></div>
+        <div class="shortcut-row"><kbd>Search new</kbd><span>Search selected text in a new Google tab <small>Assign Alt + Shift + S at brave://extensions/shortcuts</small></span></div>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>1–4</kbd><span>Open or focus your four custom websites <small>Each destination is user-defined</small></span></div>
+      </div>
+      <div class="shortcut-group">
+        <h3>Image workflow</h3>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>C</kbd><span>Copy hovered or clicked image <small>Copies image data to clipboard and saves it in the bin</small></span></div>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>V</kbd><span>Paste selected Clipboard Bin image <small>Or paste the next image when sequential mode is enabled</small></span></div>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>P</kbd><span>Insert your custom prompt <small>Enabled or disabled in settings; never submits</small></span></div>
+        <div class="shortcut-row"><kbd>Esc</kbd><span>Clear the selected image or cancel sequential paste</span></div>
+      </div>
     </div>
-    <div class="shortcut-group">
-      <h3>Image workflow</h3>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>C</kbd><span>Copy hovered or clicked image <small>Copies image data to clipboard</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>V</kbd><span>Paste selected Clipboard Bin image <small>Or paste the next image when sequential mode is enabled</small></span></div>
-      <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>P</kbd><span>Insert your custom prompt <small>Enabled or disabled in settings; never submits</small></span></div>
-      <div class="shortcut-row"><kbd>Esc</kbd><span>Clear the selected image or cancel sequential paste</span></div>
-    </div>
-    <p class="hint">Open the extension toolbar button to manage your Clipboard Bin. Alt + C adds copied images to the bin; it keeps up to 50 images locally. If a shortcut is unavailable or conflicts with your browser or operating system, review or change it at <code>chrome://extensions/shortcuts</code>.</p>
+    <p class="hint">Open the extension toolbar button to manage your Clipboard Bin. Alt + C adds copied images to the bin; it keeps up to <strong>10 images</strong> locally. If a shortcut is unavailable or conflicts with your browser or operating system, review or change it at <code>chrome://extensions/shortcuts</code>.</p>
   </section>
 
   <footer>Made by <a href="https://yugbelanii.vercel.app" target="_blank" rel="noopener noreferrer">Yug Belani</a> <span aria-hidden="true">·</span> <a href="https://yugbelanii.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio</a></footer>
