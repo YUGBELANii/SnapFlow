@@ -2,7 +2,7 @@
   if (window.__snapFlowLoaded) return;
   window.__snapFlowLoaded = true;
   const DEFAULT_PROMPT = "Regenerate this image in clear resolution and change the background to white and fix the product positioning!";
-  let hovered = null, selected = null, toastTimer, bulkPasteArmed = false;
+  let hovered = null, selected = null, toastTimer, bulkPasteArmed = false, bulkPasteActive = false, bulkAdvanceRunning = false;
   let promptShortcutEnabled = true;
   chrome.storage.sync.get("snapflowPromptEnabled", data => {
     promptShortcutEnabled = data.snapflowPromptEnabled !== false;
@@ -72,12 +72,22 @@
           else if (!result?.ok) reject(new Error(result?.error || "Could not start bulk paste."));
           else resolve(result);
         }));
+        bulkPasteActive = true;
         bulkPasteArmed = false;
         await pasteImage();
-        toast("Bulk paste started · press Ctrl+V for each image");
+        toast((started.resumed ? "Bulk paste resumed" : "Bulk paste started") + " · image " + (started.progress + 1) + " of " + started.total);
       } catch (error) {
         toast(error.message, true);
       }
+      return;
+    }
+    // While the next image is being prepared, block Ctrl+V rather than
+    // allowing the OS clipboard's previous image to be pasted a second time.
+    // The user can press Ctrl+V again once the ready toast appears.
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && key === "v" && bulkPasteActive && !bulkPasteArmed) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toast("Next image is preparing · press Ctrl+V when ready", true);
       return;
     }
     if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "v") {
@@ -88,7 +98,7 @@
     }
     if (e.key === "Escape") {
       bulkPasteArmed = false;
-      chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
+      bulkPasteActive = false;
       if (selected) {
         selected.classList.remove("snapflow-selected");
         selected = null;
@@ -98,9 +108,12 @@
   }, true);
 
   document.addEventListener("paste", () => {
-    if (!bulkPasteArmed) return;
+    if (!bulkPasteActive || !bulkPasteArmed || bulkAdvanceRunning) return;
+    // The native paste event means the browser has already read the current
+    // clipboard payload. Advance immediately; no arbitrary 120 ms timer.
     bulkPasteArmed = false;
-    setTimeout(async () => {
+    bulkAdvanceRunning = true;
+    (async () => {
       try {
         const result = await new Promise((resolve, reject) => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_COMMIT" }, response => {
           if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
@@ -108,16 +121,20 @@
           else resolve(response);
         }));
         if (result.done) {
-          toast("Bulk paste complete · " + result.total + " images");
+          bulkPasteActive = false;
+          toast("All " + result.total + " paste events observed · verify WhatsApp attachments before sending");
           return;
         }
         await pasteImage();
-        toast("Pasted " + result.progress + " · " + result.total + " images");
+        toast("Paste event observed · " + result.progress + " of " + result.total + " advanced");
       } catch (error) {
-        chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
-        toast(error.message + " · bulk mode stopped", true);
+        // Preserve the sequence cursor so Ctrl+Shift+V can resume instead of
+        // restarting from image 1. Never claim the destination accepted it.
+        toast(error.message + " · sequence preserved; retry Ctrl+Shift+V", true);
+      } finally {
+        bulkAdvanceRunning = false;
       }
-    }, 120);
+    })();
   }, true);
 
   chrome.runtime.onMessage.addListener(message => {
@@ -250,8 +267,7 @@
       toast(result?.error || "Clipboard Bin unavailable", true);
     } catch (err) {
       console.warn("[SnapFlow]", err);
-      chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
-      toast("Paste failed · sequence stopped", true);
+      toast("Image preparation failed · sequence preserved; retry Ctrl+Shift+V", true);
     }
   }
 
@@ -287,8 +303,8 @@
       toast(bulkPasteArmed ? "Bulk image ready · press Ctrl+V to paste" : "Image ready on clipboard · press Ctrl+V to paste");
     } catch (error) {
       console.warn("[SnapFlow] Clipboard write failed", error);
-      chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
-      toast("Couldn't write image to clipboard · sequence stopped", true);
+      bulkPasteArmed = false;
+      toast("Couldn't write image to clipboard · sequence preserved; retry Ctrl+Shift+V", true);
     }
   }
 
