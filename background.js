@@ -1,101 +1,219 @@
-const DEFAULT_TARGETS = {
-  admin: "",
-  google: "",
-  gemini: ""
+const DEFAULT_WEBSITE_SHORTCUTS = {
+  "1": { name: "", url: "" },
+  "2": { name: "", url: "" },
+  "3": { name: "", url: "" },
+  "4": { name: "", url: "" }
 };
-const FIXED_TARGETS = {
-  geminiDirect: "https://gemini.google.com/app",
-  chatgpt: "https://chatgpt.com/"
-};
+const DEFAULT_PROMPT = "Regenerate this image in clear resolution and change the background to white and fix the product positioning!";
 
 function normalizeTargetUrl(value) {
-  try { const u = new URL(value); return u.protocol === "https:" ? u : null; }
-  catch { return null; }
+  try {
+    const url = new URL(String(value || "").trim());
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
-async function getTargetUrl(name) {
-  if (FIXED_TARGETS[name]) return FIXED_TARGETS[name];
-  const data = await chrome.storage.sync.get("snapflowTabTargets");
-  const saved = data.snapflowTabTargets?.[name];
-  const candidate = saved ?? DEFAULT_TARGETS[name];
-  return normalizeTargetUrl(candidate)?.href || null;
+async function ensureSettingsMigration() {
+  const data = await chrome.storage.sync.get([
+    "snapflowWebsiteShortcuts",
+    "snapflowTabTargets",
+    "snapflowPromptText",
+    "snapflowPromptEnabled"
+  ]);
+
+  const updates = {};
+  if (!data.snapflowWebsiteShortcuts) {
+    const old = data.snapflowTabTargets || {};
+    updates.snapflowWebsiteShortcuts = {
+      "1": { name: old.admin ? "Previous primary work tab" : "", url: normalizeTargetUrl(old.admin) || "" },
+      "2": { name: old.google ? "Previous image-search tab" : "", url: normalizeTargetUrl(old.google) || "" },
+      "3": { name: old.gemini ? "Previous AI workspace tab" : "", url: normalizeTargetUrl(old.gemini) || "" },
+      "4": { name: "", url: "" }
+    };
+  }
+  if (typeof data.snapflowPromptText !== "string") updates.snapflowPromptText = DEFAULT_PROMPT;
+  if (typeof data.snapflowPromptEnabled !== "boolean") updates.snapflowPromptEnabled = true;
+  if (Object.keys(updates).length) await chrome.storage.sync.set(updates);
 }
 
 function sameTargetTab(tabUrl, targetUrl) {
   try {
-    const tab = new URL(tabUrl), target = new URL(targetUrl);
+    const tab = new URL(tabUrl);
+    const target = new URL(targetUrl);
     return tab.origin === target.origin &&
-      (tab.pathname === target.pathname || tab.pathname.startsWith(target.pathname.endsWith("/") ? target.pathname : target.pathname + "/"));
-  } catch { return false; }
-}
-function isGoogleImages(url) {
-  try {
-    const u = new URL(url);
-    const host = u.hostname === "google.com" || u.hostname === "images.google.com" || u.hostname.startsWith("www.google.");
-    return host && (u.hostname === "images.google.com" ||
-      (u.pathname === "/search" && (u.searchParams.get("tbm") === "isch" || u.searchParams.get("udm") === "2")));
-  } catch { return false; }
-}
-function focusTab(tab, sendResponse) {
-  chrome.windows.update(tab.windowId, { focused: true }, () => {
-    chrome.tabs.update(tab.id, { active: true }, () => {
-      if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-      else sendResponse({ok:true});
-    });
-  });
+      (tab.pathname === target.pathname ||
+       tab.pathname.startsWith(target.pathname.endsWith("/") ? target.pathname : target.pathname + "/"));
+  } catch {
+    return false;
+  }
 }
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type === "SNAPFLOW_SEARCH") {
-    const query = String(message.query || "").trim();
-    if (!query) { sendResponse({ok:false,error:"Select a product name first."}); return; }
-    const url = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query);
-    chrome.tabs.query({}).then(tabs => {
-      const matches = tabs.filter(t => t.url && isGoogleImages(t.url));
-      const tab = matches.find(t => t.windowId === sender.tab?.windowId) || matches[0];
-      if (tab) {
-        chrome.tabs.update(tab.id, {url,active:true}, () => {
-          if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-          else chrome.windows.update(tab.windowId,{focused:true},()=>sendResponse({ok:true}));
-        });
-      } else {
-        chrome.tabs.create({url,active:true,windowId:sender.tab?.windowId}, () => {
-          if (chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-          else sendResponse({ok:true});
-        });
+function isGoogleSearchTab(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname === "google.com" ||
+      url.hostname.endsWith(".google.com") ||
+      url.hostname === "google.co.in" ||
+      url.hostname.endsWith(".google.co.in");
+    return host && url.pathname === "/search" &&
+      !url.searchParams.has("tbm") && url.searchParams.get("udm") !== "2";
+  } catch {
+    return false;
+  }
+}
+
+async function showToast(tabId, message, error = false) {
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: "SNAPFLOW_TOAST", message, error });
+  } catch {
+    // The current page may not have SnapFlow's content script. The shortcut still
+    // works where possible; avoid injecting a permanent script just for a toast.
+  }
+}
+
+async function getSelectedText(tabId) {
+  const results = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: () => {
+      const active = document.activeElement;
+      if (active && typeof active.selectionStart === "number" &&
+          typeof active.selectionEnd === "number" &&
+          active.selectionEnd > active.selectionStart) {
+        return String(active.value || "").slice(active.selectionStart, active.selectionEnd).trim();
       }
-    }).catch(e=>sendResponse({ok:false,error:e.message}));
-    return true;
+      return window.getSelection()?.toString().trim() || "";
+    }
+  });
+  return String(results?.[0]?.result || "").trim();
+}
+
+async function runSearch(command, tab) {
+  let query;
+  try {
+    query = await getSelectedText(tab.id);
+  } catch (error) {
+    await showToast(tab.id, "SnapFlow couldn't read the selected text on this page.", true);
+    return;
+  }
+  if (!query) {
+    await showToast(tab.id, "Select some text before using the search shortcut.", true);
+    return;
   }
 
-  if (message?.type !== "SNAPFLOW_SWITCH") return;
-  const allowed = ["admin","google","gemini","geminiDirect","chatgpt"];
-  if (!allowed.includes(message.target)) { sendResponse({ok:false,error:"Unknown shortcut target."}); return; }
+  const url = "https://www.google.com/search?q=" + encodeURIComponent(query);
+  if (command === "search-new") {
+    await chrome.tabs.create({ url, active: true, windowId: tab.windowId });
+    return;
+  }
 
-  (async () => {
-    const targetUrl = await getTargetUrl(message.target);
-    if (!targetUrl) {
-      const label = message.target === "admin" ? "Alt + 1 primary work tab" : message.target === "google" ? "Alt + 2 image-search tab" : "Alt + 3 AI workspace tab";
-      sendResponse({ok:false,error:label + " isn't configured. Open SnapFlow settings to add its HTTPS URL."});
-      return;
-    }
-    const target = new URL(targetUrl);
-    const tabs = await chrome.tabs.query({});
-    const matches = tabs.filter(t => t.url && (
-      message.target === "admin" && target.hostname === "admin.fattakse.in"
-        ? (() => { try { const a=new URL(t.url); return a.origin===target.origin && a.pathname.startsWith("/admin/master-product/"); } catch { return false; } })()
-        : sameTargetTab(t.url,targetUrl)
-    ));
-    if (message.target === "admin" && matches.length > 1) {
-      sendResponse({ok:false,error:"Multiple tabs match your configured primary tab. Please switch manually."});
-      return;
-    }
-    const tab = matches.find(t=>t.windowId===sender.tab?.windowId) || matches[0];
-    if (tab) { focusTab(tab,sendResponse); return; }
-    chrome.tabs.create({url:targetUrl,active:true,windowId:sender.tab?.windowId}, () => {
-      if(chrome.runtime.lastError) sendResponse({ok:false,error:chrome.runtime.lastError.message});
-      else sendResponse({ok:true});
+  const tabs = await chrome.tabs.query({});
+  const matches = tabs.filter(item => item.url && isGoogleSearchTab(item.url));
+  const existing = matches.find(item => item.windowId === tab.windowId) || matches[0];
+  if (existing) {
+    await chrome.tabs.update(existing.id, { url, active: true });
+    await chrome.windows.update(existing.windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url, active: true, windowId: tab.windowId });
+  }
+}
+
+async function openWebsiteShortcut(number, activeTab) {
+  const data = await chrome.storage.sync.get("snapflowWebsiteShortcuts");
+  const item = data.snapflowWebsiteShortcuts?.[String(number)] || DEFAULT_WEBSITE_SHORTCUTS[String(number)];
+  const url = normalizeTargetUrl(item?.url);
+  if (!url) {
+    await showToast(activeTab.id, "Website shortcut " + number + " isn't configured. Set it in SnapFlow settings.", true);
+    return;
+  }
+
+  const tabs = await chrome.tabs.query({});
+  const matches = tabs.filter(tab => tab.url && sameTargetTab(tab.url, url));
+  const existing = matches.find(tab => tab.windowId === activeTab.windowId) || matches[0];
+  if (existing) {
+    await chrome.windows.update(existing.windowId, { focused: true });
+    await chrome.tabs.update(existing.id, { active: true });
+  } else {
+    await chrome.tabs.create({ url, active: true, windowId: activeTab.windowId });
+  }
+}
+
+async function insertCustomPrompt(tab) {
+  const data = await chrome.storage.sync.get(["snapflowPromptText", "snapflowPromptEnabled"]);
+  if (data.snapflowPromptEnabled === false) return;
+  const prompt = String(data.snapflowPromptText || "").trim();
+  if (!prompt) {
+    await showToast(tab.id, "Your custom prompt is empty. Add one in SnapFlow settings.", true);
+    return;
+  }
+
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      args: [prompt],
+      func: text => {
+        const isVisible = element => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 &&
+            getComputedStyle(element).visibility !== "hidden";
+        };
+        const active = document.activeElement;
+        const editor = (active && (
+          active.isContentEditable ||
+          active instanceof HTMLTextAreaElement ||
+          (active instanceof HTMLInputElement && !["button", "submit", "checkbox", "radio", "file"].includes(active.type))
+        ) && isVisible(active))
+          ? active
+          : Array.from(document.querySelectorAll('[contenteditable="true"],textarea,input:not([type="hidden"])'))
+              .find(isVisible);
+        if (!editor) return { ok: false, reason: "No visible text editor was found." };
+
+        editor.focus();
+        if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+          const start = typeof editor.selectionStart === "number" ? editor.selectionStart : editor.value.length;
+          const end = typeof editor.selectionEnd === "number" ? editor.selectionEnd : start;
+          editor.setRangeText(text, start, end, "end");
+          editor.dispatchEvent(new Event("input", { bubbles: true }));
+          return { ok: true };
+        }
+        const inserted = document.execCommand("insertText", false, text);
+        return { ok: inserted, reason: inserted ? "" : "This editor rejected text insertion." };
+      }
     });
-  })().catch(e=>sendResponse({ok:false,error:e.message}));
-  return true;
+    const result = results?.[0]?.result;
+    if (result?.ok) await showToast(tab.id, "Custom prompt inserted. Review it before sending.");
+    else await showToast(tab.id, result?.reason || "Couldn't insert the prompt in this editor.", true);
+  } catch (error) {
+    await showToast(tab.id, "Prompt insertion was blocked on this page. Check browser permissions.", true);
+  }
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  ensureSettingsMigration().catch(error => console.warn("[SnapFlow] Settings migration failed:", error));
+});
+chrome.runtime.onStartup.addListener(() => {
+  ensureSettingsMigration().catch(error => console.warn("[SnapFlow] Settings migration failed:", error));
+});
+
+chrome.commands.onCommand.addListener(async command => {
+  try {
+    await ensureSettingsMigration();
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+
+    if (command === "search-reuse" || command === "search-new") {
+      await runSearch(command, tab);
+      return;
+    }
+    if (command.startsWith("website-")) {
+      await openWebsiteShortcut(command.slice("website-".length), tab);
+      return;
+    }
+    if (command === "insert-prompt") {
+      await insertCustomPrompt(tab);
+    }
+  } catch (error) {
+    console.warn("[SnapFlow] Shortcut failed:", command, error);
+  }
 });
