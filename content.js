@@ -2,7 +2,7 @@
   if (window.__snapFlowLoaded) return;
   window.__snapFlowLoaded = true;
   const DEFAULT_PROMPT = "Regenerate this image in clear resolution and change the background to white and fix the product positioning!";
-  let hovered = null, selected = null, toastTimer;
+  let hovered = null, selected = null, toastTimer, bulkPasteArmed = false;
   let promptShortcutEnabled = true;
   chrome.storage.sync.get("snapflowPromptEnabled", data => {
     promptShortcutEnabled = data.snapflowPromptEnabled !== false;
@@ -63,6 +63,23 @@
       await copyImage(img);
       return;
     }
+    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && key === "v") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      try {
+        const started = await new Promise((resolve, reject) => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_START" }, result => {
+          if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+          else if (!result?.ok) reject(new Error(result?.error || "Could not start bulk paste."));
+          else resolve(result);
+        }));
+        bulkPasteArmed = false;
+        await pasteImage();
+        toast("Bulk paste started · press Ctrl+V for each image");
+      } catch (error) {
+        toast(error.message, true);
+      }
+      return;
+    }
     if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "v") {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -77,6 +94,29 @@
         toast("Selection cleared · sequence cancelled");
       }
     }
+  }, true);
+
+  document.addEventListener("paste", () => {
+    if (!bulkPasteArmed) return;
+    bulkPasteArmed = false;
+    setTimeout(async () => {
+      try {
+        const result = await new Promise((resolve, reject) => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_COMMIT" }, response => {
+          if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+          else if (!response?.ok) reject(new Error(response?.error || "Bulk paste could not advance."));
+          else resolve(response);
+        }));
+        if (result.done) {
+          toast("Bulk paste complete · " + result.total + " images");
+          return;
+        }
+        await pasteImage();
+        toast("Pasted " + result.progress + " · " + result.total + " images");
+      } catch (error) {
+        chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
+        toast(error.message + " · bulk mode stopped", true);
+      }
+    }, 120);
   }, true);
 
   chrome.runtime.onMessage.addListener(message => {
@@ -241,7 +281,9 @@
         return new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image conversion failed")), "image/png"));
       });
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      toast("Image ready on clipboard · press Ctrl+V to paste");
+      const state = await new Promise(resolve => chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_STATUS" }, resolve));
+      bulkPasteArmed = Boolean(state?.sequence);
+      toast(bulkPasteArmed ? "Bulk image ready · press Ctrl+V to paste" : "Image ready on clipboard · press Ctrl+V to paste");
     } catch (error) {
       console.warn("[SnapFlow] Clipboard write failed", error);
       chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
