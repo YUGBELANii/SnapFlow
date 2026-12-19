@@ -51,65 +51,104 @@
           const images = await listImages();
           return { ok: true, images: images.sort((a, b) => b.createdAt - a.createdAt).map(({ id, dataUrl, createdAt, name }) => ({ id, dataUrl, createdAt, name })) };
         }
-        case "SNAPFLOW_BIN_STATUS":
-          return { ok: true, sequence: Boolean(await getMeta("sequence")), selectedId: await getMeta("selectedId") || "" };
+        case "SNAPFLOW_BIN_STATUS": {
+          const ids = await getMeta("sequenceIds") || [];
+          const cursor = Number(await getMeta("sequenceCursor")) || 0;
+          return {
+            ok: true,
+            sequence: Boolean(await getMeta("sequenceActive")),
+            selectedId: await getMeta("selectedId") || "",
+            progress: cursor,
+            total: ids.length,
+            pending: await getMeta("sequencePendingId") || ""
+          };
+        }
         case "SNAPFLOW_BIN_SELECT":
           await setMeta("selectedId", message.id || "");
           return { ok: true };
         case "SNAPFLOW_BIN_REMOVE": {
           await deleteImage(message.id);
           if (await getMeta("selectedId") === message.id) await setMeta("selectedId", "");
+          // An active sequence is an immutable snapshot. Removing an item from
+          // the bin does not silently reorder or skip its queued image.
           return { ok: true };
         }
         case "SNAPFLOW_BIN_CLEAR":
           await clearImages();
           await setMeta("selectedId", "");
-          await setMeta("sequence", false);
-          await setMeta("sequenceIndex", 0);
+          await setMeta("sequenceActive", false);
+          await setMeta("sequenceIds", []);
+          await setMeta("sequenceCursor", 0);
+          await setMeta("sequencePendingId", "");
           return { ok: true };
         case "SNAPFLOW_BIN_SEQUENCE":
-        case "SNAPFLOW_BIN_START":
-          await setMeta("sequence", message.type === "SNAPFLOW_BIN_START" || Boolean(message.enabled));
-          await setMeta("sequenceIndex", 0);
-          await setMeta("sequencePending", false);
-          return { ok: true };
-        case "SNAPFLOW_BIN_COMMIT": {
-          if (!await getMeta("sequence") || !await getMeta("sequencePending")) return { ok: false, error: "No prepared bulk image is waiting to be pasted." };
-          const images = await listImages();
-          const index = Number(await getMeta("sequenceIndex")) || 0;
-          await setMeta("sequencePending", false);
-          if (index + 1 >= images.length) {
-            await setMeta("sequence", false);
-            await setMeta("sequenceIndex", 0);
-            return { ok: true, done: true, progress: images.length, total: images.length };
+        case "SNAPFLOW_BIN_START": {
+          const requestedEnabled = message.type === "SNAPFLOW_BIN_START" || Boolean(message.enabled);
+          if (!requestedEnabled) {
+            await setMeta("sequenceActive", false);
+            await setMeta("sequencePendingId", "");
+            return { ok: true, sequence: false };
           }
-          await setMeta("sequenceIndex", index + 1);
-          return { ok: true, progress: index + 1, total: images.length };
+          let ids = await getMeta("sequenceIds") || [];
+          let cursor = Number(await getMeta("sequenceCursor")) || 0;
+          const active = Boolean(await getMeta("sequenceActive"));
+          // START is resume-safe: keep the existing snapshot and cursor when
+          // a sequence is already active. A completed/cancelled sequence starts fresh.
+          if (!active || cursor >= ids.length) {
+            const images = (await listImages()).sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+            ids = images.map(image => image.id);
+            cursor = 0;
+            if (!ids.length) return { ok: false, error: "Clipboard Bin is empty. Copy images with Alt+C first." };
+            await setMeta("sequenceIds", ids);
+            await setMeta("sequenceCursor", 0);
+            await setMeta("sequencePendingId", "");
+          }
+          await setMeta("sequenceActive", true);
+          return { ok: true, sequence: true, progress: cursor, total: ids.length, resumed: active && cursor < ids.length };
+        }
+        case "SNAPFLOW_BIN_COMMIT": {
+          if (!await getMeta("sequenceActive")) return { ok: false, error: "Bulk paste is not active." };
+          const ids = await getMeta("sequenceIds") || [];
+          const cursor = Number(await getMeta("sequenceCursor")) || 0;
+          const pendingId = await getMeta("sequencePendingId") || "";
+          if (!pendingId || pendingId !== ids[cursor]) {
+            return { ok: false, error: "No matching prepared image is waiting for a paste event." };
+          }
+          const nextCursor = cursor + 1;
+          await setMeta("sequencePendingId", "");
+          await setMeta("sequenceCursor", nextCursor);
+          if (nextCursor >= ids.length) {
+            await setMeta("sequenceActive", false);
+            return { ok: true, done: true, progress: nextCursor, total: ids.length };
+          }
+          return { ok: true, progress: nextCursor, total: ids.length };
         }
         case "SNAPFLOW_BIN_CANCEL":
-          await setMeta("sequence", false);
-          await setMeta("sequenceIndex", 0);
+          await setMeta("sequenceActive", false);
+          await setMeta("sequencePendingId", "");
           return { ok: true };
         case "SNAPFLOW_BIN_NEXT": {
-          const images = (await listImages()).sort((a, b) => a.createdAt - b.createdAt);
+          const images = await listImages();
           if (!images.length) return { ok: false, error: "Clipboard Bin is empty. Copy an image with Alt+C first." };
-          const sequencing = Boolean(await getMeta("sequence"));
-          let image;
-          if (sequencing) {
-            const index = Number(await getMeta("sequenceIndex")) || 0;
-            if (index >= images.length) {
-              await setMeta("sequence", false);
-              await setMeta("sequenceIndex", 0);
-              await setMeta("sequencePending", false);
-              return { ok: false, done: true, error: "Bulk paste complete. All bin images have been used." };
+          if (await getMeta("sequenceActive")) {
+            const ids = await getMeta("sequenceIds") || [];
+            const cursor = Number(await getMeta("sequenceCursor")) || 0;
+            if (cursor >= ids.length) {
+              await setMeta("sequenceActive", false);
+              await setMeta("sequencePendingId", "");
+              return { ok: false, done: true, error: "Bulk paste complete. All sequence images have been used." };
             }
-            image = images[index];
-            await setMeta("sequencePending", true);
-          } else {
-            const selectedId = await getMeta("selectedId");
-            image = images.find(item => item.id === selectedId) || images[images.length - 1];
+            const id = ids[cursor];
+            const image = images.find(item => item.id === id);
+            if (!image) return { ok: false, error: "A queued image is missing from the Clipboard Bin. Bulk mode paused." };
+            const pendingId = await getMeta("sequencePendingId") || "";
+            if (pendingId && pendingId !== id) return { ok: false, error: "Another image is already pending. Retry after it is prepared." };
+            await setMeta("sequencePendingId", id);
+            return { ok: true, dataUrl: image.dataUrl, id: image.id, sequence: true, progress: cursor, total: ids.length };
           }
-          return { ok: true, dataUrl: image.dataUrl, id: image.id, sequence: sequencing };
+          const selectedId = await getMeta("selectedId");
+          const image = images.find(item => item.id === selectedId) || images.sort((a, b) => b.createdAt - a.createdAt)[0];
+          return { ok: true, dataUrl: image.dataUrl, id: image.id, sequence: false };
         }
         default: return { ok: false, error: "Unknown Clipboard Bin action." };
       }
