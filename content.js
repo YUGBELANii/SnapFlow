@@ -3,6 +3,15 @@
   window.__snapFlowLoaded = true;
   const DEFAULT_PROMPT = "Regenerate this image in clear resolution and change the background to white and fix the product positioning!";
   let hovered = null, selected = null, toastTimer;
+  let promptShortcutEnabled = true;
+  chrome.storage.sync.get("snapflowPromptEnabled", data => {
+    promptShortcutEnabled = data.snapflowPromptEnabled !== false;
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "sync" && changes.snapflowPromptEnabled) {
+      promptShortcutEnabled = changes.snapflowPromptEnabled.newValue !== false;
+    }
+  });
 
   const validImage = el => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0;
   document.addEventListener("pointerover", e => {
@@ -37,7 +46,7 @@
       searchSelectedText(false);
       return;
     }
-    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "p") {
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "p" && promptShortcutEnabled) {
       e.preventDefault();
       e.stopImmediatePropagation();
       await insertCustomPrompt();
