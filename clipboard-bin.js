@@ -68,9 +68,24 @@
           await setMeta("sequenceIndex", 0);
           return { ok: true };
         case "SNAPFLOW_BIN_SEQUENCE":
-          await setMeta("sequence", Boolean(message.enabled));
+        case "SNAPFLOW_BIN_START":
+          await setMeta("sequence", message.type === "SNAPFLOW_BIN_START" || Boolean(message.enabled));
           await setMeta("sequenceIndex", 0);
+          await setMeta("sequencePending", false);
           return { ok: true };
+        case "SNAPFLOW_BIN_COMMIT": {
+          if (!await getMeta("sequence") || !await getMeta("sequencePending")) return { ok: false, error: "No prepared bulk image is waiting to be pasted." };
+          const images = await listImages();
+          const index = Number(await getMeta("sequenceIndex")) || 0;
+          await setMeta("sequencePending", false);
+          if (index + 1 >= images.length) {
+            await setMeta("sequence", false);
+            await setMeta("sequenceIndex", 0);
+            return { ok: true, done: true, progress: images.length, total: images.length };
+          }
+          await setMeta("sequenceIndex", index + 1);
+          return { ok: true, progress: index + 1, total: images.length };
+        }
         case "SNAPFLOW_BIN_CANCEL":
           await setMeta("sequence", false);
           await setMeta("sequenceIndex", 0);
@@ -85,10 +100,11 @@
             if (index >= images.length) {
               await setMeta("sequence", false);
               await setMeta("sequenceIndex", 0);
-              return { ok: false, done: true, error: "Sequence complete. All bin images have been used." };
+              await setMeta("sequencePending", false);
+              return { ok: false, done: true, error: "Bulk paste complete. All bin images have been used." };
             }
             image = images[index];
-            await setMeta("sequenceIndex", index + 1);
+            await setMeta("sequencePending", true);
           } else {
             const selectedId = await getMeta("selectedId");
             image = images.find(item => item.id === selectedId) || images[images.length - 1];
