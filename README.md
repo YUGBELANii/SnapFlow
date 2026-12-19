@@ -47,6 +47,7 @@ Both search shortcuts use Google Search's normal **All** results, not Google Ima
 - Alt + S reuses an existing Google Search results tab (preferring one in the current window), or opens a new tab if none exists.
 - Alt + Shift + S always opens a new tab.
 - Search uses selected page text. If text is selected inside an input or textarea, SnapFlow uses that selection.
+- Search and Alt + P currently work on pages where SnapFlow's content script is enabled: Fattakse Admin, Google, Gemini, and ChatGPT. They are not injected into every website in this migration, so no broad all-sites permission is requested.
 
 ## Custom prompt
 
@@ -67,8 +68,9 @@ Open settings to edit the prompt and enable or disable Alt + P.
 
 - Image copying depends on source-site CORS and browser clipboard permissions.
 - Some admin upload controls reject scripted file insertion; native Ctrl + V or the site's upload control may be required.
-- Website and prompt shortcuts use Chrome's `activeTab` permission after you invoke the shortcut. Browser-internal pages and some protected pages cannot be scripted.
+- Browser-internal and protected pages do not allow extension content scripts.
 - Keyboard shortcuts can conflict with browser or operating-system shortcuts. Review or change them at `chrome://extensions/shortcuts`.
+- Chrome accepts at most four suggested default shortcuts per extension. SnapFlow assigns those four to the configurable website slots; search and prompt shortcuts are handled by its content script on supported pages.
 - Always inspect images and review prompts before submitting or saving anything.
 
 ## Privacy and permissions
