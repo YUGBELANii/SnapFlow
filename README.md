@@ -1,8 +1,8 @@
-# SnapFlow — Product Image Workflow Assistant
+# SnapFlow — Customizable Browser Workflow Assistant
 
-**Select. Search. Refine. Paste.**
+**Select. Search. Copy. Paste. Switch.**
 
-SnapFlow is a Chromium/Brave extension for a human-reviewed product-image workflow. It helps search for product images, copy image data, move between work tabs, and insert a refinement prompt. It does not choose images, submit AI prompts, or save product records for you.
+SnapFlow is a Chromium/Brave extension for user-controlled browser workflows. It provides selected-text search, configurable website shortcuts, image copy/paste helpers, and a customizable prompt insertion shortcut. It does not submit prompts or save product records for you.
 
 ![SnapFlow logo](logo.svg)
 
@@ -12,52 +12,70 @@ SnapFlow is a Chromium/Brave extension for a human-reviewed product-image workfl
 2. Open `chrome://extensions` or `brave://extensions`.
 3. Enable **Developer mode**.
 4. Select **Load unpacked** and choose the repository folder containing `manifest.json`.
-5. Reload already-open Admin, Google Images, and AI workspace tabs.
+5. Reload the extension and any already-open pages where you use image-copy/paste features.
 
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
-| Alt + 1 | Open or focus the configured primary work tab (default: Fattakse Admin master-product page). |
-| Alt + 2 | Open or focus the configured image-search tab. Optional; blank by default. |
-| Alt + 3 | Open or focus the configured AI workspace tab. Optional; blank by default. |
-| Alt + Shift + P | Open or focus Gemini. |
-| Alt + Shift + G | Open or focus ChatGPT. |
-| Alt + Shift + C | Search selected text in Google Images. |
+| Alt + S | Search selected text in an existing Google Search tab; opens one if none exists. |
+| Alt + Shift + S | Search selected text in a new Google Search tab. |
+| Alt + Shift + 1 | Open or focus your configured website shortcut 1. |
+| Alt + Shift + 2 | Open or focus your configured website shortcut 2. |
+| Alt + Shift + 3 | Open or focus your configured website shortcut 3. |
+| Alt + Shift + 4 | Open or focus your configured website shortcut 4. |
 | Alt + C | Copy the hovered or clicked image as PNG data. |
 | Alt + V | Paste clipboard image data into a compatible editor or file input. |
-| Alt + P | Insert the Gemini refinement prompt; does not send it. |
+| Alt + P | Insert your saved custom prompt into the active page editor, if enabled. |
 | Esc | Clear the selected image. |
 
-## Configure destinations
+## Configure website shortcuts
 
 Open the extension's **Details → Extension options** page.
 
-- Alt + 1 starts with the Fattakse Admin master-product URL. You can change it.
-- Alt + 2 and Alt + 3 are optional and start empty. Add an HTTPS URL before using either shortcut.
-- **Restore defaults** restores the Admin destination and clears the two optional destinations.
-- When a configurable destination is empty, SnapFlow displays a message explaining how to configure it instead of silently opening an unexpected site.
-- Alt + Shift + P and Alt + Shift + G are fixed direct shortcuts and work independently of Alt + 3.
+- Configure up to four HTTPS website URLs and optional labels.
+- Leave a URL empty to disable that slot.
+- A shortcut reuses an open tab on the same website and path, or opens the saved URL if no matching tab exists.
+- Gemini, ChatGPT, Claude, GitHub, an admin panel, or any other HTTPS website can be assigned to any slot. SnapFlow does not assign a special purpose to a slot.
+- Existing saved Alt + 1/2/3 destinations are migrated into new slots 1/2/3 on upgrade. The fourth slot starts empty.
+- The old dedicated Alt + Shift + P (Gemini) and Alt + Shift + G (ChatGPT) shortcuts are removed; assign those websites to any custom slot instead.
 
-SnapFlow reuses an open tab on the same website and path, or opens the saved URL when no matching tab exists. Alt + Shift + C always searches Google Images and is independent of the Alt + 2 destination.
+## Search behaviour
 
-## Gemini refinement prompt
+Both search shortcuts use Google Search's normal **All** results, not Google Images.
 
-> Regenerate this image in clear resolution and change the background to white and fix the product positioning!
+- Alt + S reuses an existing Google Search results tab (preferring one in the current window), or opens a new tab if none exists.
+- Alt + Shift + S always opens a new tab.
+- Search uses selected page text. If text is selected inside an input or textarea, SnapFlow uses that selection.
+- Search commands are global browser commands. They read the current selection only when invoked, using the temporary `activeTab` permission. Assign Alt + S and Alt + Shift + S manually at `brave://extensions/shortcuts` (or `chrome://extensions/shortcuts`); the four default shortcut slots are reserved for website shortcuts. Alt + P remains a content-script shortcut on SnapFlow-supported websites.
 
-Alt + P inserts this prompt into Gemini but does not send it. Review the prompt and generated image yourself before saving anything.
+## Custom prompt
+
+Open settings to edit the prompt and enable or disable Alt + P.
+
+- The existing image-refinement prompt is supplied as the initial default.
+- Alt + P inserts your saved prompt into the focused editor, or the first visible text editor if none is focused.
+- The prompt is never submitted automatically.
+- Prompt insertion depends on the target website's editor implementation; some rich editors may reject scripted text insertion.
+
+## Image workflow
+
+- Alt + C copies the hovered or clicked image as PNG data to the clipboard.
+- Alt + V reads an image from the clipboard and attempts to insert it into a compatible content editor or file input.
+- Esc clears the selected image.
 
 ## Limitations
 
 - Image copying depends on source-site CORS and browser clipboard permissions.
 - Some admin upload controls reject scripted file insertion; native Ctrl + V or the site's upload control may be required.
-- Gemini's page structure may change, which can require updating the prompt-box selector.
-- Shortcuts require a supported page to have focus, not the browser address bar.
-- Always inspect the image and save the product manually.
+- Browser-internal and protected pages do not allow extension content scripts.
+- Keyboard shortcuts can conflict with browser or operating-system shortcuts. Review or change them at `chrome://extensions/shortcuts`.
+- Chrome accepts at most four suggested default shortcuts per extension. SnapFlow uses those four defaults for configurable website slots. Search commands are global but have no suggested default key; assign them manually in browser shortcut settings.
+- Always inspect images and review prompts before submitting or saving anything.
 
 ## Privacy and permissions
 
-SnapFlow processes selected text, image bytes, clipboard data, and tab URLs locally when you invoke a shortcut. A Google Images query is sent to Google when you explicitly use the search shortcut. See [PRIVACY.md](PRIVACY.md) for data handling and permission explanations.
+Website URLs and the custom prompt are stored in Chrome synced extension storage. Selected text is sent to Google only when you invoke a search shortcut. SnapFlow does not send data to a SnapFlow-operated server. See [PRIVACY.md](PRIVACY.md) for details.
 
 ## Support
 
