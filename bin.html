@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SnapFlow · Clipboard Bin</title><link rel="stylesheet" href="bin.css"></head>
+<body>
+<main class="app">
+  <header><div><p class="eyebrow">SNAPFLOW</p><h1>Clipboard Bin</h1><p class="sub">Your copied images, ready to paste.</p></div><span id="count" class="count">0 / 50</span></header>
+  <section class="toolbar"><label class="sequence"><input id="sequence" type="checkbox"><span><strong>Sequential paste</strong><small>Alt + V pastes the next image each time. Esc cancels.</small></span></label><button id="refresh" class="secondary" type="button">Refresh</button><button id="clear" class="danger" type="button">Clear bin</button></section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="grid" class="grid" aria-label="Saved images"></section>
+  <p class="hint">Select an image to make it the active paste item. If none is selected, the newest image is used. Images are stored locally in this browser.</p>
+</main><script src="bin.js"></script>
+</body></html>
