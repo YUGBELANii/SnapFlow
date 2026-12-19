@@ -1,12 +1,64 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SnapFlow · Clipboard Bin</title><link rel="stylesheet" href="bin.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>SnapFlow · Clipboard Bin</title>
+  <link rel="stylesheet" href="bin.css">
+</head>
 <body>
-<main class="app">
-  <header><div><p class="eyebrow">SNAPFLOW</p><h1>Clipboard Bin</h1><p class="sub">Your copied images, ready to paste.</p></div><span id="count" class="count">0 / 50</span></header>
-  <section class="toolbar"><label class="sequence"><input id="sequence" type="checkbox"><span><strong>Bulk paste mode</strong><small>Press Ctrl + Shift + V on a supported page, then Ctrl + V for each image. Esc cancels.</small></span></label><button id="refresh" class="secondary" type="button">Refresh</button><button id="clear" class="danger" type="button">Clear bin</button></section>
-  <p id="status" role="status" aria-live="polite"></p>
-  <section id="grid" class="grid" aria-label="Saved images"></section>
-  <p class="hint">Select an image, then press Alt + V to put it on the clipboard. Press Ctrl + V in the target editor to paste (including WhatsApp Web). If none is selected, the newest image is used. Images are stored locally in this browser.</p>
-</main><script src="bin.js"></script>
-</body></html>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="eyebrow">SNAPFLOW <span>/ WORKSPACE</span></span>
+      </div>
+      <span class="local-tag"><span class="status-dot"></span> LOCAL STORAGE</span>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="kicker">IMAGE WORKFLOW</p>
+        <h1>Clipboard <span>Bin</span></h1>
+        <p class="sub">Keep your recent images ready for the next paste.</p>
+      </div>
+      <div class="usage" aria-live="polite">
+        <strong id="count">0 / 10</strong>
+        <span>IMAGES STORED</span>
+      </div>
+    </section>
+
+    <section class="sequence-panel" aria-label="Bulk paste controls">
+      <div class="sequence-copy">
+        <span class="sequence-icon" aria-hidden="true">↗</span>
+        <div>
+          <strong>Bulk paste mode</strong>
+          <p>Ctrl + Shift + V to start or resume. Ctrl + V for each image. Esc to cancel.</p>
+        </div>
+      </div>
+      <label class="switch" aria-label="Enable bulk paste mode">
+        <input id="sequence" type="checkbox">
+        <span class="switch-track"></span>
+      </label>
+    </section>
+
+    <div class="section-heading">
+      <div><h2>Saved images</h2><p>Select an image to use with Alt + V.</p></div>
+      <div class="actions">
+        <button id="refresh" class="button button-quiet" type="button">↻ Refresh</button>
+        <button id="clear" class="button button-danger" type="button">Clear all</button>
+      </div>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <section id="grid" class="grid" aria-label="Saved images"></section>
+
+    <footer class="footer">
+      <span>Images stay in this browser.</span>
+      <span>MAX CAPACITY <strong>10</strong></span>
+    </footer>
+  </main>
+  <script src="bin.js"></script>
+</body>
+</html>
