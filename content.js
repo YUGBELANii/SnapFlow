@@ -1,6 +1,7 @@
 (() => {
   if (window.__snapFlowLoaded) return;
   window.__snapFlowLoaded = true;
+  const DEFAULT_PROMPT = "Regenerate this image in clear resolution and change the background to white and fix the product positioning!";
   let hovered = null, selected = null, toastTimer;
 
   const validImage = el => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0;
@@ -23,6 +24,25 @@
 
   document.addEventListener("keydown", async e => {
     const key = e.key.toLowerCase();
+
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === "s") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      searchSelectedText(true);
+      return;
+    }
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "s") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      searchSelectedText(false);
+      return;
+    }
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === "p") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      await insertCustomPrompt();
+      return;
+    }
     if (e.altKey && !e.ctrlKey && !e.metaKey && key === "c") {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -50,6 +70,67 @@
   chrome.runtime.onMessage.addListener(message => {
     if (message?.type === "SNAPFLOW_TOAST") toast(message.message || "SnapFlow", Boolean(message.error));
   });
+
+  function searchSelectedText(newTab) {
+    const active = document.activeElement;
+    let query = "";
+    if (active && typeof active.selectionStart === "number" &&
+        typeof active.selectionEnd === "number" && active.selectionEnd > active.selectionStart) {
+      query = String(active.value || "").slice(active.selectionStart, active.selectionEnd).trim();
+    }
+    if (!query) query = window.getSelection()?.toString().trim() || "";
+    if (!query) {
+      toast("Select some text before searching", true);
+      return;
+    }
+    chrome.runtime.sendMessage({ type: "SNAPFLOW_SEARCH", query, newTab }, result => {
+      if (chrome.runtime.lastError || !result?.ok) {
+        toast(result?.error || "Google Search failed", true);
+      } else {
+        toast("Searching: " + query);
+      }
+    });
+  }
+
+  async function insertCustomPrompt() {
+    try {
+      const data = await chrome.storage.sync.get(["snapflowPromptText", "snapflowPromptEnabled"]);
+      if (data.snapflowPromptEnabled === false) return;
+      const prompt = String(data.snapflowPromptText ?? DEFAULT_PROMPT).trim();
+      if (!prompt) {
+        toast("Your custom prompt is empty. Add one in SnapFlow settings.", true);
+        return;
+      }
+      const isVisible = element => {
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
+      };
+      const active = document.activeElement;
+      const isTextInput = element => element instanceof HTMLTextAreaElement ||
+        (element instanceof HTMLInputElement && !["button", "submit", "checkbox", "radio", "file", "hidden"].includes(element.type));
+      const editor = active && (active.isContentEditable || isTextInput(active)) && isVisible(active)
+        ? active
+        : Array.from(document.querySelectorAll('[contenteditable="true"],textarea,input:not([type="hidden"])')).find(isVisible);
+      if (!editor) {
+        toast("No visible text editor found. Focus an editor and retry.", true);
+        return;
+      }
+      editor.focus();
+      if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+        const start = typeof editor.selectionStart === "number" ? editor.selectionStart : editor.value.length;
+        const end = typeof editor.selectionEnd === "number" ? editor.selectionEnd : start;
+        editor.setRangeText(prompt, start, end, "end");
+        editor.dispatchEvent(new Event("input", { bubbles: true }));
+        toast("Custom prompt inserted · review before sending");
+        return;
+      }
+      if (document.execCommand("insertText", false, prompt)) toast("Custom prompt inserted · review before sending");
+      else toast("This editor rejected prompt insertion", true);
+    } catch (error) {
+      console.warn("[SnapFlow]", error);
+      toast("Couldn't access your saved prompt", true);
+    }
+  }
 
   async function copyImage(img) {
     try {
