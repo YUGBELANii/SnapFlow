@@ -118,14 +118,38 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
+async function readActiveSelection(tabId) {
+  const results = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: () => {
+      const active = document.activeElement;
+      if (active && typeof active.selectionStart === "number" &&
+          typeof active.selectionEnd === "number" &&
+          active.selectionEnd > active.selectionStart) {
+        return String(active.value || "").slice(active.selectionStart, active.selectionEnd).trim();
+      }
+      return window.getSelection()?.toString().trim() || "";
+    }
+  });
+  return results?.[0]?.result || "";
+}
+
 chrome.commands.onCommand.addListener(async command => {
-  if (!command.startsWith("website-")) return;
   try {
-    await ensureSettingsMigration();
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
+
+    if (command === "search-reuse" || command === "search-new") {
+      const query = await readActiveSelection(tab.id);
+      if (!query) return;
+      await runSearch(query, command === "search-new", tab);
+      return;
+    }
+
+    if (!command.startsWith("website-")) return;
+    await ensureSettingsMigration();
     await openWebsiteShortcut(command.slice("website-".length), tab);
   } catch (error) {
-    console.warn("[SnapFlow] Website shortcut failed:", command, error);
+    console.warn("[SnapFlow] Shortcut failed:", command, error);
   }
 });
