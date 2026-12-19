@@ -32,7 +32,7 @@ async function load() {
         try { await send("SNAPFLOW_BIN_SELECT", { id: image.id }); await chrome.storage.local.set({ snapflowBinSelectedCache: image.id }); await load(); status("Selected image for Alt + V."); } catch (error) { status(error.message, true); }
       });
       card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); card.click(); } });
-      remove.addEventListener("click", async () => { try { await send("SNAPFLOW_BIN_REMOVE", { id: image.id }); await load(); status("Image removed."); } catch (error) { status(error.message, true); } });
+      remove.addEventListener("click", async () => { try { await send("SNAPFLOW_BIN_REMOVE", { id: image.id }); const saved = await chrome.storage.local.get("snapflowBinSelectedCache"); if (saved.snapflowBinSelectedCache === image.id) await chrome.storage.local.remove("snapflowBinSelectedCache"); await load(); status("Image removed."); } catch (error) { status(error.message, true); } });
       card.append(preview, label, remove); grid.append(card);
     }
   } catch (error) { status(error.message, true); }
