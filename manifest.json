@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SnapFlow — Product Image Workflow Assistant",
   "version": "1.9.0",
-  "description": "Customizable browser shortcuts and product image workflow tools.",
+  "description": "Customizable browser shortcuts, image copying, and a multi-image Clipboard Bin.",
   "permissions": [
     "clipboardRead",
     "clipboardWrite",
@@ -86,7 +86,8 @@
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
       "48": "icons/icon48.png"
-    }
+    },
+    "default_popup": "bin.html"
   },
   "options_ui": {
     "page": "options.html",
