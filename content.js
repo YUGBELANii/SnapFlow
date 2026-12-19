@@ -87,6 +87,7 @@
       return;
     }
     if (e.key === "Escape") {
+      bulkPasteArmed = false;
       chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
       if (selected) {
         selected.classList.remove("snapflow-selected");
