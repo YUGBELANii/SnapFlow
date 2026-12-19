@@ -69,10 +69,13 @@
       await pasteImage();
       return;
     }
-    if (e.key === "Escape" && selected) {
-      selected.classList.remove("snapflow-selected");
-      selected = null;
-      toast("Selection cleared");
+    if (e.key === "Escape") {
+      chrome.runtime.sendMessage({ type: "SNAPFLOW_BIN_CANCEL" });
+      if (selected) {
+        selected.classList.remove("snapflow-selected");
+        selected = null;
+        toast("Selection cleared · sequence cancelled");
+      }
     }
   }, true);
 
