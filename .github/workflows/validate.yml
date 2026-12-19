@@ -38,8 +38,11 @@ jobs:
           for (const name of expected) {
             if (!manifest.commands[name]?.suggested_key) throw new Error('Missing default binding: ' + name);
           }
-          if (commands.some(([name]) => ['search-reuse', 'search-new', 'insert-prompt'].includes(name))) {
-            throw new Error('Search and prompt must remain content-script shortcuts in this migration');
+          for (const name of ['search-reuse', 'search-new']) {
+            if (!manifest.commands[name]) throw new Error('Missing global browser command: ' + name);
+            if (manifest.commands[name].suggested_key) {
+              throw new Error('Global search commands must be manually assigned: ' + name);
+            }
           }
-          console.log('Manifest valid; four default website shortcuts registered.');
+          console.log('Manifest valid; four default website shortcuts and two configurable global search commands registered.');
           NODE
