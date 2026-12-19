@@ -25,9 +25,18 @@ SnapFlow is a Chromium/Brave extension for user-controlled browser workflows. It
 | Alt + Shift + 3 | Open or focus your configured website shortcut 3. |
 | Alt + Shift + 4 | Open or focus your configured website shortcut 4. |
 | Alt + C | Copy the hovered or clicked image as PNG data. |
-| Alt + V | Paste clipboard image data into a compatible editor or file input. |
+| Alt + V | Paste the selected Clipboard Bin image into a compatible editor or file input. |
 | Alt + P | Insert your saved custom prompt into the active page editor, if enabled. |
-| Esc | Clear the selected image. |
+| Esc | Clear the selected image and cancel sequential paste. |
+
+## Clipboard Bin
+
+- Press Alt + C on a hovered or clicked image to copy it and save a local copy in the Clipboard Bin.
+- Open the SnapFlow toolbar button to preview saved images, select the image Alt + V should paste, remove individual images, or clear the bin.
+- The bin stores up to 50 images in extension-owned IndexedDB. Images stay in this browser until removed or cleared.
+- If no image is selected, Alt + V uses the newest saved image.
+- Enable **Sequential paste** in the bin to make each Alt + V paste the next saved image in chronological order. Press Esc to cancel; the sequence also stops when the destination cannot accept the image.
+- If the bin is empty, Alt + V retains the original system-clipboard paste behaviour.
 
 ## Configure website shortcuts
 
