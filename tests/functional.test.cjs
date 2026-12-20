@@ -192,8 +192,8 @@ test("background migration keeps only valid HTTPS legacy shortcut targets", asyn
     google: "http://insecure.example.com",
     gemini: "https://gemini.example.com/"
   };
-  h.listeners.installed[0]();
-  await new Promise(resolve => setImmediate(resolve));
+  h.tabs.push({ id: 1, windowId: 1, url: "https://example.com/", active: true });
+  await h.listeners.command[0]("website-1");
   assert.deepEqual(
     JSON.parse(JSON.stringify(h.storage.snapflowWebsiteShortcuts)),
     {
