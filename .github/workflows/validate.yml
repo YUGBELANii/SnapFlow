@@ -19,6 +19,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install functional test dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run automated functional tests
+        run: npm test
+
       - name: Validate JavaScript syntax
         run: |
           node --check background.js
