@@ -24,9 +24,9 @@ Selected search text is included in the Google Search URL only when you invoke a
 
 - `tabs`: locate, focus, or open configured website and Google Search tabs.
 - `storage`: save your website shortcuts and custom prompt in browser extension storage.
-- Clipboard Bin storage: keep copied image data locally in IndexedDB. Images are not uploaded to a server; the bin supports up to 50 items and can be cleared from the toolbar popup.
+- Clipboard Bin storage: keep copied image data locally in IndexedDB. Images are not uploaded to a server; the bin supports up to **10 images** and can be cleared from the toolbar popup.
 - `activeTab` and `scripting`: read the current selection only after you invoke a global search shortcut, avoiding persistent access to every website.
-- `clipboardRead`: read image data from the clipboard when you invoke Alt + V.
+- `clipboardRead`: read an image from the clipboard when you invoke Alt + V.
 - `clipboardWrite`: write the selected image to the clipboard when you invoke Alt + C.
 - Configured host permissions: support image workflow and custom prompt scripts on Fattakse Admin, Google, Gemini, and ChatGPT pages. Global search commands use the temporary `activeTab` permission to read selected text only after the user invokes a search shortcut.
 
@@ -36,7 +36,7 @@ A search shortcut sends the selected query to Google. If you choose to submit an
 
 ## User control
 
-Users can edit or clear saved destinations and prompts in SnapFlow settings, disable the prompt shortcut, or disable/uninstall SnapFlow through the browser extensions manager.
+Users can edit or clear saved destinations and prompts in SnapFlow settings, disable the prompt shortcut, or disable/uninstall SnapFlow through the browser extensions manager. Clearing settings does not clear the Clipboard Bin; images can be removed individually or by using Clear all in the popup.
 
 ## Children's privacy
 
