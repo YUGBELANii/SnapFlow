@@ -6,7 +6,7 @@ SnapFlow is a browser extension that supports user-controlled website navigation
 
 ## Data collection
 
-SnapFlow does not operate analytics, advertising, account, or remote backend services. It does not intentionally collect, transmit, or sell personal information. SnapFlow does not send browsing history or stored settings to a developer-operated server.
+SnapFlow does not operate analytics, advertising, account, or remote backend services. It does not collect personal information for developer use or sell personal information. SnapFlow does not send browsing history or stored settings to a developer-operated server. When you invoke a selected-text search, the selected query is sent to Google as described below.
 
 ## Data processed by SnapFlow
 
