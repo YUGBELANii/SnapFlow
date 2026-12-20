@@ -259,3 +259,17 @@ test("manifest and script entry points remain aligned", () => {
   assert.equal(manifest.commands["search-reuse"].suggested_key, undefined);
   assert.equal(manifest.commands["search-new"].suggested_key, undefined);
 });
+
+
+test("global content script includes all URLs and exposes metadata-only paste detection", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+  const content = fs.readFileSync(path.join(root, "content.js"), "utf8");
+  assert.ok(manifest.host_permissions.includes("<all_urls>"), "global host permission should be declared");
+  assert.ok(manifest.content_scripts.some(script => script.matches.includes("<all_urls>")),
+    "content script should be injected on all supported URL schemes");
+  assert.match(content, /function detectPasteEnvironment\(event\)/);
+  assert.match(content, /clipboardTypes: event\?\.clipboardData/);
+  assert.match(content, /window\.snapFlowDetectPasteEnvironment = detectPasteEnvironment/);
+  assert.doesNotMatch(content, /editable\.value/);
+  assert.doesNotMatch(content, /clipboardData\.getData/);
+});
