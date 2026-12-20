@@ -28,7 +28,7 @@ Selected search text is included in the Google Search URL only when you invoke a
 - `activeTab` and `scripting`: read the current selection only after you invoke a global search shortcut, avoiding persistent access to every website.
 - `clipboardRead`: read an image from the clipboard when you invoke Alt + V.
 - `clipboardWrite`: write the selected image to the clipboard when you invoke Alt + C.
-- Configured host permissions: support image workflow and custom prompt scripts on Fattakse Admin, Google, Gemini, and ChatGPT pages. Global search commands use the temporary `activeTab` permission to read selected text only after the user invokes a search shortcut.
+- Configured host permissions: support page-side image and prompt helpers on Fattakse Admin, Google, Gemini, ChatGPT, and WhatsApp Web. Global search commands use the temporary `activeTab` permission to read selected text only after the user invokes a search shortcut.
 
 ## Third-party services
 
