@@ -1,34 +1,56 @@
-# SnapFlow v1.7.0 — launch readiness
+# SnapFlow v1.9.0 — launch readiness
 
-## Prepared
-- Manifest V3 package, version 1.7.0.
-- Runtime source files and extension icons.
-- Chrome Web Store upload ZIP with `manifest.json` at the archive root.
-- Full source ZIP with README, privacy policy, listing copy, and release notes.
-- Privacy and permission disclosure draft.
+This checklist describes the current v1.9.0 product. It is a release-preparation document, not a claim that Chrome Web Store publication or every external distribution step has been completed.
 
-## Must be completed before public launch
-1. **Icon rights:** The supplied reference screenshot credits the icon artwork to Rushan Khabibullin on Dribbble. The package contains a crop of that artwork. Attribution alone does not establish permission to redistribute it. Confirm an applicable license or written permission before publishing; otherwise replace it with original artwork.
-2. **Real product screenshots:** Capture genuine screenshots of SnapFlow working in Chrome/Brave. Do not use concept art as a substitute for actual UI screenshots. Chrome Web Store listings require screenshots and accurate listing metadata.
-3. **Live browser QA:** Load the unpacked v1.7.0 folder in Chrome/Brave and test every shortcut on real target pages, including clipboard permissions, CORS failure handling, multi-tab Admin behavior, and Gemini prompt insertion. The current automated checks cover manifest/ZIP integrity and JavaScript syntax only.
-4. **Public privacy-policy URL:** Publish `PRIVACY.md` in the public repository (or on a public website) and paste its stable URL into the Chrome Web Store Privacy tab.
-5. **Developer account details:** Confirm the Chrome Web Store developer account, publisher name, support email, and any required verification/payment steps in the dashboard.
-6. **Submit for review:** Complete the Store Listing, Privacy, and Distribution tabs, then submit the item for Google's review. Approval and publication are controlled by Google.
-7. **GitHub Release:** Create tag `v1.7.0`, publish release notes, and attach `SnapFlow-v1.7.0-source.zip` plus `SnapFlow-v1.7.0-chrome-web-store.zip` as release assets.
+## Current product baseline
 
-## Permission review notes
-- `tabs` is used to locate and focus the Admin, Google Images, and Gemini tabs.
-- `clipboardRead` is used only after Alt + V.
-- `clipboardWrite` is used only after Alt + C.
-- `<all_urls>` is required by the current design because the content script must run on arbitrary websites to support image selection/copying and keyboard shortcuts. This is a broad permission and may receive additional review. Consider a narrower host model in a future version if the workflow can be constrained without breaking the product's core behavior.
+- Manifest V3 extension.
+- Four configurable HTTPS website destinations, assigned to Alt + Shift + 1, 2, 3, and 4.
+- Selected-text Google Search All results: Alt + S reuses an existing search tab; Alt + Shift + S opens a new tab. Both global commands require manual shortcut assignment in browser settings.
+- Image copy with Alt + C and a local IndexedDB Clipboard Bin with a 10-image limit.
+- Image paste preparation with Alt + V and sequential bulk-paste support using Ctrl + Shift + V and Ctrl + V.
+- Editable prompt insertion with Alt + P on supported content-script hosts.
+- No automatic prompt submission, message sending, image selection, or product-record saving.
 
-## Automated checks performed
-- `manifest.json` parses and declares Manifest V3 / version 1.7.0.
-- `background.js` and `content.js` pass Node syntax checks.
-- Both ZIP archives pass integrity checks.
-- Chrome Web Store ZIP contains `manifest.json` at its root and includes only runtime files.
+## Documentation alignment
 
-## Not yet done
-- No Chrome Web Store submission has been made.
-- No GitHub Release has been published or tagged.
-- No end-to-end browser QA has been performed in this environment.
+- [x] README documents v1.9.0 shortcuts and current workflow.
+- [x] Store listing draft describes Google Search All results, configurable destinations, and current Clipboard Bin behaviour.
+- [x] Privacy policy reflects the 10-image Clipboard Bin limit and current storage/permission model.
+- [x] Settings-page helper text distinguishes global search commands from host-restricted content-script features.
+
+## Before public distribution
+
+1. **Icon rights:** The icon provenance note identifies artwork cropped from a reference screenshot credited to Rushan Khabibullin on Dribbble. Attribution is not a redistribution license. Confirm that the applicable license permits this use or obtain written permission. If permission cannot be confirmed, replace the artwork with original SnapFlow artwork before publication.
+2. **Current product screenshots:** Capture genuine screenshots of the v1.9.0 extension in Chrome or Brave, including the Clipboard Bin and settings page. Do not use concept art as a substitute for actual UI screenshots.
+3. **Privacy policy URL:** Ensure the current [PRIVACY.md](PRIVACY.md) is publicly accessible at a stable URL and use that URL in the Chrome Web Store dashboard.
+4. **Publisher and support details:** Confirm the publisher name, support email/contact method, developer account verification, and any required dashboard steps.
+5. **Store disclosures:** Complete the Store Listing, Privacy, and Distribution sections. Ensure declared data use and permission justifications match the shipped manifest and code.
+6. **Package review:** Build the upload ZIP from the intended v1.9.0 release contents, with `manifest.json` at the archive root. Exclude development-only files and inspect the archive before upload.
+7. **External review:** Submit the item for Chrome Web Store review. Approval and publication are controlled by Google.
+8. **GitHub Release:** Confirm whether a v1.9.0 tag and release exist. If not, create the release with accurate notes and attach the intended source and browser-installation packages.
+
+## Permission and host-access notes
+
+- `tabs` is used to find and focus configured website and Google Search tabs.
+- `activeTab` and `scripting` support selected-text reading when a user invokes one of the global search commands.
+- `clipboardRead` is used when the user invokes Alt + V and the Clipboard Bin is empty.
+- `clipboardWrite` is used for image clipboard operations.
+- Content scripts are limited to the host patterns declared in `manifest.json`: Fattakse Admin, Google domains, Gemini, ChatGPT, and WhatsApp Web.
+- Configurable website shortcuts can navigate to any HTTPS URL, but assigning a URL does not grant content-script access to that website.
+- Avoid describing the extension as having unrestricted `<all_urls>` access; the current manifest does not request it.
+
+## Validation notes
+
+The GitHub Actions workflow currently checks JavaScript syntax and key manifest/shortcut invariants. It does not provide comprehensive end-to-end coverage of browser clipboard behaviour, CORS handling, tab matching, settings migration, or third-party editor compatibility. Manual browser testing remains important for those workflows.
+
+Do not treat a successful CI run as proof that every target website accepts image or prompt insertion. A browser paste event also does not prove that the destination accepted an attachment.
+
+## Release status
+
+Update this section when the actual distribution state is confirmed:
+
+- Chrome Web Store submission/publication: verify in the developer dashboard.
+- GitHub tag and Release: verify in the repository Releases page.
+- Icon redistribution permission or replacement: pending confirmation.
+- Current screenshots and final package: confirm before submission.
