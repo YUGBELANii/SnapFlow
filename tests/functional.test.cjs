@@ -114,9 +114,11 @@ test("bulk sequence advances only after a matching prepared image is committed a
 
   const first = await bin.send({ type: "SNAPFLOW_BIN_NEXT" });
   assert.equal(first.id, ids[0]);
-  const duplicateNext = await bin.send({ type: "SNAPFLOW_BIN_NEXT" });
-  assert.equal(duplicateNext.ok, false);
-  assert.match(duplicateNext.error, /already pending/);
+  const repeatedNext = await bin.send({ type: "SNAPFLOW_BIN_NEXT" });
+  assert.equal(repeatedNext.ok, true);
+  assert.equal(repeatedNext.id, ids[0], "retries should return the same pending image without advancing the cursor");
+  const pendingState = await bin.send({ type: "SNAPFLOW_BIN_STATUS" });
+  assert.equal(pendingState.progress, 0);
 
   const firstCommit = await bin.send({ type: "SNAPFLOW_BIN_COMMIT" });
   assert.equal(firstCommit.progress, 1);
