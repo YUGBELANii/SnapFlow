@@ -1,46 +1,50 @@
 # SnapFlow Privacy Policy
 
-**Effective date:** 19 December 2026
+**Effective date:** 21 December 2026
 
-SnapFlow is a browser extension that supports user-controlled website navigation, selected-text search, image copying and pasting, and custom prompt insertion.
+SnapFlow is a browser extension that supports user-controlled website navigation, selected-text search, image copying and pasting, a local Clipboard Bin, and custom prompt insertion on supported websites.
 
 ## Data collection
 
-SnapFlow does not operate analytics, advertising, account, or remote backend services. It does not intentionally collect, transmit, or sell personal information. It does not send browsing history or stored settings to the developer.
+SnapFlow does not operate analytics, advertising, account, or remote backend services. It does not collect personal information for developer use or sell personal information. SnapFlow does not send browsing history or stored settings to a developer-operated server. When you invoke a selected-text search, the selected query is sent to Google as described below.
 
-## Data processed locally
+## Data processed by SnapFlow
 
-When you invoke a shortcut, SnapFlow may process:
-- Selected text, to build a Google Search URL.
-- The image you hover over or click, to copy image data to the browser clipboard.
-- Image data already on your clipboard, to attempt pasting into the current page.
-- Images you copy with Alt + C, which SnapFlow stores locally in its extension-owned IndexedDB Clipboard Bin until you remove them or clear the bin.
-- Open tab URLs, to find and focus a website you configured.
-- Your saved website URLs and custom prompt, stored in Chrome synced extension storage.
+When you invoke a feature, SnapFlow may process:
 
-Selected search text is included in the Google Search URL only when you invoke a search shortcut; Google receives that search request under Google's own privacy terms. When you insert a custom prompt into a third-party website, that website receives the text only if you subsequently submit it. SnapFlow does not submit prompts automatically.
+- **Selected text:** read from the active page to build a Google Search URL when you invoke Alt + S or Alt + Shift + S.
+- **Page images:** an image you hover over or click may be fetched and converted to PNG data when you invoke Alt + C.
+- **Clipboard image data:** read when you invoke Alt + V and the Clipboard Bin is empty; image data is written to the clipboard during image-copy and paste preparation.
+- **Clipboard Bin images:** images copied with Alt + C are stored in extension-owned IndexedDB in the browser profile until you remove them or clear the bin. The bin supports up to 10 images.
+- **Open tab URLs:** used to find and focus an existing configured website or Google Search tab.
+- **Saved settings:** configured website URLs and your custom prompt are stored in Chrome synced extension storage.
+
+SnapFlow does not upload Clipboard Bin images to a SnapFlow-operated server. Chrome synced extension storage is managed by the browser and may synchronize saved website URLs and prompt settings through the user's signed-in browser account according to that browser's sync settings.
+
+## When information is sent to third parties
+
+Selected search text is included in a Google Search URL only when you invoke a search shortcut. Google receives that search request under Google's own privacy terms.
+
+When you insert a custom prompt into a third-party website, SnapFlow only inserts the text into the page editor; it does not submit the prompt. The third-party website receives the prompt only if you subsequently submit it.
+
+When you paste an image into a third-party website, that website may receive the image as part of the user's chosen paste or upload action. That website handles the content under its own privacy policy.
 
 ## Permissions
 
-- `tabs`: locate, focus, or open configured website and Google Search tabs.
-- `storage`: save your website shortcuts and custom prompt in browser extension storage.
-- Clipboard Bin storage: keep copied image data locally in IndexedDB. Images are not uploaded to a server; the bin supports up to 50 items and can be cleared from the toolbar popup.
-- `activeTab` and `scripting`: read the current selection only after you invoke a global search shortcut, avoiding persistent access to every website.
-- `clipboardRead`: read image data from the clipboard when you invoke Alt + V.
-- `clipboardWrite`: write the selected image to the clipboard when you invoke Alt + C.
-- Configured host permissions: support image workflow and custom prompt scripts on Fattakse Admin, Google, Gemini, and ChatGPT pages. Global search commands use the temporary `activeTab` permission to read selected text only after the user invokes a search shortcut.
+- **`tabs`:** locate, focus, or open configured website and Google Search tabs. Tab URLs may be inspected to identify matching destinations.
+- **`storage`:** save website shortcut settings and the custom prompt in Chrome extension storage.
+- **`activeTab` and `scripting`:** read the current selection after you invoke a global search shortcut. The search command requests access in response to your action rather than continuously reading page content.
+- **`clipboardRead`:** read image data from the system clipboard when you invoke Alt + V and the Clipboard Bin is empty.
+- **`clipboardWrite`:** write image data to the clipboard during image-copy and paste-preparation actions.
+- **Configured host permissions:** enable content-script features on the hosts declared in the extension manifest: Fattakse Admin, Google domains, Gemini, ChatGPT, and WhatsApp Web. Configurable website shortcuts can navigate to other HTTPS websites, but assigning a destination does not grant SnapFlow content-script access to that website.
 
-## Third-party services
+## User control and retention
 
-A search shortcut sends the selected query to Google. If you choose to submit an inserted prompt or paste an image into another service, that service handles the content under its own privacy policy.
-
-## User control
-
-Users can edit or clear saved destinations and prompts in SnapFlow settings, disable the prompt shortcut, or disable/uninstall SnapFlow through the browser extensions manager.
+You can remove individual Clipboard Bin images or clear the entire bin from the SnapFlow toolbar popup. You can edit or clear saved destinations and prompts in SnapFlow settings, disable the prompt shortcut, or disable/uninstall SnapFlow through the browser extensions manager. Removing an image from the Clipboard Bin deletes its extension-owned stored copy; it does not delete copies you may already have pasted into another website.
 
 ## Children's privacy
 
-SnapFlow is a general-purpose productivity tool and is not designed to collect information from children.
+SnapFlow is a general-purpose productivity tool and is not designed to collect personal information from children.
 
 ## Contact
 
