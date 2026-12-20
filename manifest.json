@@ -18,7 +18,8 @@
     "https://gemini.google.com/*",
     "https://chatgpt.com/*",
     "https://chat.openai.com/*",
-    "https://web.whatsapp.com/*"
+    "https://web.whatsapp.com/*",
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
@@ -64,7 +65,7 @@
         "https://gemini.google.com/*",
         "https://chatgpt.com/*",
         "https://chat.openai.com/*",
-        "https://web.whatsapp.com/*"
+        "<all_urls>"
       ],
       "js": [
         "content.js"
