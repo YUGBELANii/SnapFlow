@@ -24,7 +24,7 @@ function createBinHarness() {
   const context = vm.createContext({
     indexedDB,
     crypto: { randomUUID },
-    Date,
+    Date: { now: (() => { let timestamp = 1000; return () => timestamp++; })() },
     console,
     chrome: {
       runtime: {
@@ -198,7 +198,7 @@ test("background migration keeps only valid HTTPS legacy shortcut targets", asyn
     JSON.parse(JSON.stringify(h.storage.snapflowWebsiteShortcuts)),
     {
       "1": { name: "Previous primary work tab", url: "https://admin.example.com/dashboard" },
-      "2": { name: "", url: "" },
+      "2": { name: "Previous image-search tab", url: "" },
       "3": { name: "Previous AI workspace tab", url: "https://gemini.example.com/" },
       "4": { name: "", url: "" }
     }
