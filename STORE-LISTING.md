@@ -1,50 +1,78 @@
-# Chrome Web Store listing draft
+# Chrome Web Store listing draft — SnapFlow v1.9.0
 
-**Name**
+## Product name
+
 SnapFlow — Product Image Workflow Assistant
 
-**Short description**
-Select, search, copy, and refine product images across websites.
+## Short description
 
-**Detailed description**
-SnapFlow streamlines the repetitive product-image workflow for catalog and e-commerce work. Select a product name, search Google Images, copy a chosen image to your clipboard, and move between your admin catalog, Google Images, and Gemini with keyboard shortcuts.
+Custom website shortcuts, selected-text search, image copying, and a multi-image Clipboard Bin.
 
-**Workflow**
-1. Select a product name and press Alt + Shift + C to search Google Images.
-2. Hover over or click an image, then press Alt + C to copy its image data.
-3. Return to your product editor and paste using Ctrl + V (or try Alt + V where supported).
-4. In Gemini, press Alt + P to insert the saved enhancement prompt. Review and submit it yourself.
-5. Review the result and save your product manually.
+## Detailed description
 
-**Shortcuts**
-- Alt + 1: switch to Fattakse Admin master-product tab.
-- Alt + 2: switch to Google Images, opening it if needed.
-- Alt + 3: switch to Gemini.
-- Alt + Shift + C: search selected text in Google Images.
-- Alt + C: copy the hovered or clicked image.
-- Alt + V: attempt to paste clipboard image data into a compatible field.
-- Alt + P: insert the Gemini prompt; it does not submit it.
-- Alt + Shift + P: open or switch to Gemini.
-- Alt + Shift + G: open or switch to ChatGPT.
-- Esc: clear the selected image.
+SnapFlow helps reduce repetitive browser work across product catalog and everyday multi-tab workflows. Use keyboard shortcuts to search selected text, switch to your own saved websites, copy images, manage a local Clipboard Bin, and insert a reusable prompt into a supported page editor.
 
-**Important limitations**
-Image copying can fail when a website blocks cross-origin image access. Scripted paste is not supported by every editor or upload widget; native Ctrl + V may work better. The extension does not choose images, generate images, submit prompts, or save product records automatically.
+For e-commerce and catalog work, SnapFlow can help move between an admin page and image or AI tools, collect product images, and prepare images for pasting. For general productivity, users can configure up to four HTTPS destinations and search selected text without manually opening a new search tab each time.
 
-**Category suggestion**
+SnapFlow keeps the user in control: it does not automatically submit prompts, send messages, choose images, or save product records.
+
+## Main features
+
+- **Four configurable website shortcuts:** assign any HTTPS destination to Alt + Shift + 1, 2, 3, or 4.
+- **Selected-text Google Search:** Alt + S reuses an existing Google Search results tab; Alt + Shift + S opens a new one. Both use Google's normal All results, not Google Images.
+- **Image copying:** hover over or click an image and press Alt + C to copy it as PNG data and save it to the Clipboard Bin.
+- **Local Clipboard Bin:** keep up to 10 copied images, preview them, select one, remove individual images, or clear the bin.
+- **Image paste helper:** Alt + V places the selected or newest saved image on the native clipboard for a subsequent Ctrl + V. Bulk mode can prepare images in sequence.
+- **Custom prompt insertion:** edit the prompt in settings and use Alt + P to insert it into a supported page editor. SnapFlow never submits it automatically.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Alt + S | Search selected text in an existing Google Search tab, or open one if none exists. |
+| Alt + Shift + S | Search selected text in a new Google Search tab. |
+| Alt + Shift + 1–4 | Open or focus the four configured website destinations. |
+| Alt + C | Copy the hovered or clicked image and save it to the Clipboard Bin. |
+| Alt + V | Put the selected or newest Clipboard Bin image on the native clipboard. |
+| Ctrl + Shift + V | Start or resume sequential bulk-paste preparation. |
+| Ctrl + V | Paste the prepared image; in bulk mode, the next image is prepared after a paste event is observed. |
+| Alt + P | Insert the saved custom prompt into a supported page editor. |
+| Esc | Clear image selection and cancel sequential paste. |
+
+Alt + S and Alt + Shift + S have no suggested default key assignment. Users assign them manually in Chrome or Brave's extension shortcut settings.
+
+## Supported websites and compatibility
+
+Website shortcuts can navigate to any HTTPS destination. Image-copy, image-paste, and prompt-insertion features are content-script features and currently run only on the host patterns declared in the extension manifest: Fattakse Admin, Google domains, Gemini, ChatGPT, and WhatsApp Web. Browser-internal and protected pages do not allow extension content scripts.
+
+Image copying may fail when a source website blocks cross-origin access. Some editors and upload controls do not accept scripted insertion. For rich-text editors, SnapFlow places the image on the native clipboard and the user completes the paste with Ctrl + V. A browser paste event does not prove that the destination accepted an attachment; users should verify it before sending.
+
+## Chrome Web Store category
+
 Productivity
 
-**Single purpose statement for Privacy tab**
-SnapFlow assists users with the product-image workflow by searching selected product text, copying chosen images to the clipboard, and navigating between related work tabs.
+## Single purpose statement
 
-**Permission justifications**
-- `tabs`: find and focus the user's existing Admin, Google Images, and Gemini tabs; open Google Images when needed.
-- `clipboardRead`: read image data only when the user invokes Alt + V.
-- `clipboardWrite`: write image data only when the user invokes Alt + C.
-- Host access (`<all_urls>`): inject the keyboard shortcut and image-copy behavior on arbitrary websites, since users may source product images from many different sites.
+SnapFlow provides user-controlled browser workflow shortcuts for website navigation, selected-text search, image clipboard management, and prompt insertion on supported websites.
 
-**Remote code**
-No. The extension executes only packaged JavaScript and does not load remote executable code.
+## Permission justifications
 
-**Data use declaration guidance**
-The extension does not collect or transmit user data to the developer. Disclose that the extension locally processes selected text, page images, clipboard image data, and open-tab URLs when the user invokes the corresponding features. The Google Images query is sent to Google only when the user explicitly triggers the search.
+- **tabs:** find and focus configured website and Google Search tabs, and open tabs when required.
+- **storage:** save website shortcut settings and the custom prompt in Chrome extension storage.
+- **activeTab:** temporarily access the active page when the user invokes a global selected-text search command.
+- **scripting:** read the selected text after a search command is invoked and support extension operations on permitted pages.
+- **clipboardRead:** read image data from the system clipboard when the user invokes Alt + V and the Clipboard Bin is empty.
+- **clipboardWrite:** write image data to the clipboard when the user invokes image-copy or paste preparation.
+- **Host permissions:** inject content-script functionality only on the declared Fattakse Admin, Google, Gemini, ChatGPT, and WhatsApp Web host patterns. Configuring another website shortcut does not expand host access.
+
+## Remote code
+
+No. SnapFlow executes packaged extension JavaScript and does not load remote executable code.
+
+## Data use disclosure guidance
+
+SnapFlow does not operate an analytics, advertising, account, or remote backend service and does not send data to a SnapFlow-operated server. It locally processes selected text, page images, clipboard image data, and open-tab URLs when the user invokes relevant features. Website shortcut URLs and the custom prompt are saved in Chrome synced extension storage. A selected-text query is sent to Google only when the user invokes a search shortcut. Third-party websites receive content only when the user chooses to paste or submit it there.
+
+## Publication checklist
+
+Before submitting this listing, confirm icon redistribution rights, capture genuine screenshots of the current v1.9.0 interface, verify the privacy-policy URL and support contact, complete the Chrome Web Store dashboard disclosures, and review the final listing against the uploaded package.
