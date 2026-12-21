@@ -146,10 +146,33 @@ async function moveTab(direction, activeTab) {
   await chrome.tabs.update(ordered[destinationIndex].id, { active: true });
 }
 
+
+async function openExtensionPage(path) {
+  const url = chrome.runtime.getURL(path);
+  const tabs = await chrome.tabs.query({});
+  const existing = tabs.find(tab => tab.url === url);
+  if (existing) {
+    await chrome.windows.update(existing.windowId, { focused: true });
+    await chrome.tabs.update(existing.id, { active: true });
+    return;
+  }
+  await chrome.tabs.create({ url, active: true });
+}
+
 chrome.commands.onCommand.addListener(async command => {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
+
+    if (command === "open-bin") {
+      await openExtensionPage("bin.html");
+      return;
+    }
+
+    if (command === "open-panel") {
+      await chrome.runtime.openOptionsPage();
+      return;
+    }
 
     if (command === "tab-next" || command === "tab-previous") {
       await moveTab(command === "tab-next" ? 1 : -1, tab);
