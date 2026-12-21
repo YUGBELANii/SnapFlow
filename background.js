@@ -136,10 +136,48 @@ async function readActiveSelection(tabId) {
   return results?.[0]?.result || "";
 }
 
+async function moveTab(direction, activeTab) {
+  const tabs = await chrome.tabs.query({ windowId: activeTab.windowId });
+  const ordered = tabs.filter(tab => Number.isInteger(tab.index)).sort((a, b) => a.index - b.index);
+  const currentIndex = ordered.findIndex(tab => tab.id === activeTab.id);
+  if (currentIndex < 0) return;
+  const destinationIndex = currentIndex + direction;
+  if (destinationIndex < 0 || destinationIndex >= ordered.length) return;
+  await chrome.tabs.update(ordered[destinationIndex].id, { active: true });
+}
+
+
+async function openExtensionPage(path) {
+  const url = chrome.runtime.getURL(path);
+  const tabs = await chrome.tabs.query({});
+  const existing = tabs.find(tab => tab.url === url);
+  if (existing) {
+    await chrome.windows.update(existing.windowId, { focused: true });
+    await chrome.tabs.update(existing.id, { active: true });
+    return;
+  }
+  await chrome.tabs.create({ url, active: true });
+}
+
 chrome.commands.onCommand.addListener(async command => {
   try {
+    if (command === "open-bin") {
+      await openExtensionPage("bin.html");
+      return;
+    }
+
+    if (command === "open-panel") {
+      await chrome.runtime.openOptionsPage();
+      return;
+    }
+
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
+
+    if (command === "tab-next" || command === "tab-previous") {
+      await moveTab(command === "tab-next" ? 1 : -1, tab);
+      return;
+    }
 
     if (command === "search-reuse" || command === "search-new") {
       const query = await readActiveSelection(tab.id);

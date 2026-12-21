@@ -14,6 +14,33 @@
   });
 
   const validImage = el => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0;
+
+  // Return metadata only. Never read editor values or clipboard payload bytes.
+  function detectPasteEnvironment(event) {
+    const target = event?.target instanceof Element ? event.target : document.activeElement;
+    const editable = target?.closest?.('input, textarea, [contenteditable=""], [contenteditable="true"], [role="textbox"]') || target;
+    const tag = editable?.tagName?.toLowerCase() || "unknown";
+    const inputType = tag === "input" ? String(editable.type || "text").toLowerCase() : null;
+    const isEditable = Boolean(editable && (
+      editable.isContentEditable ||
+      tag === "textarea" ||
+      (tag === "input" && !["button", "submit", "checkbox", "radio", "file", "hidden"].includes(inputType)) ||
+      editable.getAttribute?.("role") === "textbox"
+    ));
+    return {
+      eventSeen: Boolean(event),
+      trusted: Boolean(event?.isTrusted),
+      targetTag: tag,
+      inputType,
+      isEditable,
+      contentEditable: Boolean(editable?.isContentEditable),
+      role: editable?.getAttribute?.("role") || null,
+      clipboardTypes: event?.clipboardData ? Array.from(event.clipboardData.types || []) : [],
+      defaultPreventedAtCapture: Boolean(event?.defaultPrevented)
+    };
+  }
+
+  window.snapFlowDetectPasteEnvironment = detectPasteEnvironment;
   document.addEventListener("pointerover", e => {
     const img = e.target.closest?.("img");
     if (validImage(img)) hovered = img;
@@ -107,10 +134,46 @@
     }
   }, true);
 
-  document.addEventListener("paste", () => {
+  function hasImagePastePayload(event) {
+    const data = event?.clipboardData;
+    if (!data) return false;
+    const types = Array.from(data.types || []).map(type => String(type).toLowerCase());
+    if (types.some(type => type.startsWith("image/"))) return true;
+    const items = Array.from(data.items || []);
+    if (items.some(item => item.kind === "file" && /^image\//i.test(item.type || ""))) return true;
+    const files = Array.from(data.files || []);
+    return files.some(file => /^image\//i.test(file.type || ""));
+  }
+
+  function isEligibleImagePasteTarget(diagnostic) {
+    return diagnostic.isEditable ||
+      (diagnostic.targetTag === "input" && diagnostic.inputType === "file");
+  }
+
+  document.addEventListener("paste", event => {
+    const diagnostic = detectPasteEnvironment(event);
+    // Synthetic events are diagnostic-only; never advance the real queue.
+    if (!diagnostic.trusted) return;
+    queueMicrotask(() => {
+      diagnostic.defaultPreventedAfterDispatch = Boolean(event.defaultPrevented);
+      if (diagnostic.disposition !== "ignored-unrelated-paste") {
+        diagnostic.disposition = diagnostic.defaultPreventedAfterDispatch
+          ? "page-prevented-default"
+          : diagnostic.isEditable ? "editable-target-native-paste" : "non-editable-target-native-paste";
+      }
+      window.__snapFlowLastPasteDiagnostic = diagnostic;
+    });
+
     if (!bulkPasteActive || !bulkPasteArmed || bulkAdvanceRunning) return;
-    // The native paste event means the browser has already read the current
-    // clipboard payload. Advance immediately; no arbitrary 120 ms timer.
+    // A text paste or paste into an unrelated page element must not consume
+    // the pending image from the chronological queue.
+    if (!hasImagePastePayload(event) || !isEligibleImagePasteTarget(diagnostic)) {
+      bulkPasteArmed = false;
+      diagnostic.disposition = "ignored-unrelated-paste";
+      window.__snapFlowLastPasteDiagnostic = diagnostic;
+      toast("Unrelated paste ignored · press Ctrl+Shift+V to prepare the image again", true);
+      return;
+    }
     bulkPasteArmed = false;
     bulkAdvanceRunning = true;
     (async () => {
@@ -122,14 +185,12 @@
         }));
         if (result.done) {
           bulkPasteActive = false;
-          toast("All " + result.total + " paste events observed · verify WhatsApp attachments before sending");
+          toast("All " + result.total + " paste events observed · verify destination attachments before sending");
           return;
         }
         await pasteImage();
         toast("Paste event observed · " + result.progress + " of " + result.total + " advanced");
       } catch (error) {
-        // Preserve the sequence cursor so Ctrl+Shift+V can resume instead of
-        // restarting from image 1. Never claim the destination accepted it.
         toast(error.message + " · sequence preserved; retry Ctrl+Shift+V", true);
       } finally {
         bulkAdvanceRunning = false;

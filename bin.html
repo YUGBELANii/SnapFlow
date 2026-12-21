@@ -52,6 +52,13 @@
     </div>
 
     <p id="status" class="status" role="status" aria-live="polite"></p>
+    <section id="clear-confirmation" class="confirm-panel" aria-label="Confirm clearing Clipboard Bin" hidden>
+      <p>Remove every saved image and stop the current bulk sequence?</p>
+      <div class="confirm-actions">
+        <button id="cancel-clear" class="button button-quiet" type="button">Cancel</button>
+        <button id="confirm-clear" class="button button-danger" type="button">Clear images</button>
+      </div>
+    </section>
     <section id="grid" class="grid" aria-label="Saved images"></section>
 
     <footer class="footer">

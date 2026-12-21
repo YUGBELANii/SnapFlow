@@ -2,6 +2,8 @@ const grid = document.getElementById("grid");
 const statusNode = document.getElementById("status");
 const countNode = document.getElementById("count");
 const sequenceInput = document.getElementById("sequence");
+const clearConfirmation = document.getElementById("clear-confirmation");
+const clearButton = document.getElementById("clear");
 const MAX_IMAGES = 10;
 
 function send(type, extra = {}) {
@@ -77,14 +79,23 @@ async function load() {
   } catch (error) { status(error.message, true); }
 }
 document.getElementById("refresh").addEventListener("click", load);
-document.getElementById("clear").addEventListener("click", async () => {
-  if (!confirm("Remove every image from the Clipboard Bin?")) return;
+clearButton.addEventListener("click", () => {
+  clearConfirmation.hidden = false;
+  document.getElementById("cancel-clear").focus();
+});
+document.getElementById("cancel-clear").addEventListener("click", () => {
+  clearConfirmation.hidden = true;
+  clearButton.focus();
+});
+document.getElementById("confirm-clear").addEventListener("click", async () => {
   try {
     await send("SNAPFLOW_BIN_CLEAR");
     await chrome.storage.local.remove("snapflowBinSelectedCache");
     sequenceInput.checked = false;
+    clearConfirmation.hidden = true;
     await load();
     status("Clipboard Bin cleared.");
+    clearButton.focus();
   } catch (error) { status(error.message, true); }
 });
 sequenceInput.addEventListener("change", async () => {

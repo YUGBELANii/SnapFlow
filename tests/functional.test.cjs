@@ -160,7 +160,9 @@ function createBackgroundHarness() {
     runtime: {
       onInstalled: { addListener(fn) { listeners.installed.push(fn); } },
       onStartup: { addListener(fn) { listeners.startup.push(fn); } },
-      onMessage: { addListener(fn) { listeners.message.push(fn); } }
+      onMessage: { addListener(fn) { listeners.message.push(fn); } },
+      getURL(file) { return "chrome-extension://snapflow/" + file; },
+      async openOptionsPage() { calls.optionsOpened = true; }
     },
     commands: { onCommand: { addListener(fn) { listeners.command.push(fn); } } },
     tabs: {
@@ -248,6 +250,21 @@ test("background search rejects blank queries and website shortcuts focus an exi
   assert.ok(h.calls.windows.some(call => call.id === 2));
 });
 
+
+test("Bin and panel commands open their pages and reuse an existing Bin tab", async () => {
+  const h = createBackgroundHarness();
+  await h.listeners.command[0]("open-bin");
+  assert.equal(h.calls.created.length, 1);
+  assert.equal(h.calls.created[0].url, "chrome-extension://snapflow/bin.html");
+
+  await h.listeners.command[0]("open-bin");
+  assert.equal(h.calls.created.length, 1, "second Bin command should focus the existing Bin tab");
+  assert.ok(h.calls.updated.some(call => call.id === h.tabs[0].id));
+
+  await h.listeners.command[0]("open-panel");
+  assert.equal(h.calls.optionsOpened, true, "panel command should open extension settings");
+});
+
 test("manifest and script entry points remain aligned", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
@@ -258,4 +275,24 @@ test("manifest and script entry points remain aligned", () => {
   }
   assert.equal(manifest.commands["search-reuse"].suggested_key, undefined);
   assert.equal(manifest.commands["search-new"].suggested_key, undefined);
+  assert.equal(manifest.commands["open-bin"].suggested_key, undefined);
+  assert.equal(manifest.commands["open-panel"].suggested_key, undefined);
+});
+
+
+test("global content script includes all URLs and exposes metadata-only paste detection", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+  const content = fs.readFileSync(path.join(root, "content.js"), "utf8");
+  assert.ok(manifest.host_permissions.includes("<all_urls>"), "global host permission should be declared");
+  assert.ok(manifest.content_scripts.some(script => script.matches.includes("<all_urls>")),
+    "content script should be injected on all supported URL schemes");
+  assert.match(content, /function detectPasteEnvironment\(event\)/);
+  assert.match(content, /clipboardTypes: event\?\.clipboardData/);
+  assert.match(content, /window\.snapFlowDetectPasteEnvironment = detectPasteEnvironment/);
+  assert.match(content, /function hasImagePastePayload\(event\)/);
+  assert.match(content, /function isEligibleImagePasteTarget\(diagnostic\)/);
+  assert.match(content, /ignored-unrelated-paste/);
+  assert.match(content, /hasImagePastePayload\(event\) \|\| !isEligibleImagePasteTarget\(diagnostic\)/);
+  assert.doesNotMatch(content, /editable\.value/);
+  assert.doesNotMatch(content, /clipboardData\.getData/);
 });

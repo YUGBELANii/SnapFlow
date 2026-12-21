@@ -53,7 +53,7 @@
       <div class="section-heading">
         <p class="eyebrow">PERSONAL WORKFLOW</p>
         <h2 id="prompt-title">Custom prompt</h2>
-        <p class="sub">Alt + P inserts this text into the focused or first visible text editor on the current supported page. It never submits the prompt.</p>
+        <p class="sub">Alt + P inserts this text into the focused or first visible text editor on the current page. It never submits the prompt.</p>
       </div>
       <label class="toggle-row" for="promptEnabled">
         <span><strong>Enable prompt shortcut</strong><small>Turn Alt + P on or off without deleting your prompt.</small></span>
@@ -64,7 +64,7 @@
       <p class="hint">A default image-refinement prompt is provided. You can replace it with your own instructions at any time.</p>
     </section>
 
-    <div class="note"><strong>Before you save</strong><span>Only HTTPS website URLs are accepted. Leave a URL empty to disable that website shortcut. Existing saved Alt + 1/2/3 destinations are migrated into slots 1/2/3 the first time these settings load. Selected-text search commands are global browser commands and can be used on the active page after you assign them in browser shortcut settings. Prompt insertion and image tools run only on SnapFlow-supported websites listed in the extension's permissions. A custom website shortcut can open any HTTPS destination, but it does not add content-script access to that site. The old dedicated Gemini and ChatGPT opening shortcuts are replaced by configurable website slots.</span></div>
+    <div class="note"><strong>Site access and permissions</strong><span>The current build requests broad site access and injects a content script on matching web pages to observe paste-event metadata. This is a meaningful permission: review the browser's site-access warning before enabling SnapFlow. The detector records metadata such as the target element and clipboard MIME type labels; it does not read pasted text or image bytes for diagnostics. Injection is top-frame-only by default, browser-internal/protected pages are restricted, and global injection does not guarantee that every website editor is compatible. Website shortcuts can navigate to any HTTPS destination, but that does not guarantee image or prompt compatibility. Only HTTPS URLs are accepted. Leave a URL empty to disable that website shortcut. Existing saved Alt + 1/2/3 destinations are migrated into slots 1/2/3 the first time these settings load. Selected-text search commands are global browser commands and can be used on the active page after you assign them in browser shortcut settings. The old dedicated Gemini and ChatGPT opening shortcuts are replaced by configurable website slots.</span></div>
     <div class="actions">
       <button type="button" class="secondary" id="reset">Clear settings</button>
       <button type="submit" class="primary">Save settings <span aria-hidden="true">↗</span></button>
@@ -87,6 +87,8 @@
       </div>
       <div class="shortcut-group">
         <h3>Image workflow</h3>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>B</kbd><span>Open or focus the Clipboard Bin <small>Assign at brave://extensions/shortcuts</small></span></div>
+        <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd><span>Open SnapFlow settings panel <small>Assign at brave://extensions/shortcuts</small></span></div>
         <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>C</kbd><span>Copy hovered or clicked image <small>Copies image data to clipboard and saves it in the bin</small></span></div>
         <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>V</kbd><span>Paste selected Clipboard Bin image <small>Or paste the next image when sequential mode is enabled</small></span></div>
         <div class="shortcut-row"><kbd>Alt</kbd> + <kbd>P</kbd><span>Insert your custom prompt <small>Enabled or disabled in settings; never submits</small></span></div>

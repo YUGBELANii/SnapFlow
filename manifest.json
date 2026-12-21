@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SnapFlow — Product Image Workflow Assistant",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Customizable browser shortcuts, image copying, and a multi-image Clipboard Bin.",
   "permissions": [
     "clipboardRead",
@@ -18,7 +18,8 @@
     "https://gemini.google.com/*",
     "https://chatgpt.com/*",
     "https://chat.openai.com/*",
-    "https://web.whatsapp.com/*"
+    "https://web.whatsapp.com/*",
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
@@ -48,11 +49,23 @@
       },
       "description": "Open custom website shortcut 4"
     },
+    "tab-next": {
+      "description": "Move to the next tab in the current window"
+    },
+    "tab-previous": {
+      "description": "Move to the previous tab in the current window"
+    },
     "search-reuse": {
       "description": "Search selected text in an existing Google Search tab"
     },
     "search-new": {
       "description": "Search selected text in a new Google Search tab"
+    },
+    "open-bin": {
+      "description": "Open the SnapFlow Clipboard Bin"
+    },
+    "open-panel": {
+      "description": "Open SnapFlow settings panel"
     }
   },
   "content_scripts": [
@@ -64,7 +77,7 @@
         "https://gemini.google.com/*",
         "https://chatgpt.com/*",
         "https://chat.openai.com/*",
-        "https://web.whatsapp.com/*"
+        "<all_urls>"
       ],
       "js": [
         "content.js"
