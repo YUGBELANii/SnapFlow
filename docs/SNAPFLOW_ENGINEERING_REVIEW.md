@@ -9,7 +9,7 @@
 - Default branch: `main` at `5777696542067ed8323e1808fc915701798bd5ee`.
 - Working branch: `feature/global-paste-detection`, **3 commits ahead and 0 behind** `main`.
 - PR: [#5 — Add global paste environment detection](https://github.com/YUGBELANii/SnapFlow/pull/5), open and draft.
-- Latest PR validation run: [Validate SnapFlow #44](https://github.com/YUGBELANii/SnapFlow/actions/runs/50684748971) — **success**. Functional tests, JavaScript syntax checks, and manifest/shortcut checks all completed successfully.
+- Latest PR validation run at review start: [Validate SnapFlow #44](https://github.com/YUGBELANii/SnapFlow/actions/runs/50684748971) — **success**. After this review's code and documentation updates, [Validate SnapFlow #52](https://github.com/YUGBELANii/SnapFlow/actions/runs/50775711095) also completed successfully. Functional tests, JavaScript syntax checks, and manifest/shortcut checks all passed.
 - PR #5 has no submitted reviews or inline review threads.
 - PR #5 has not been merged. Do not describe its changes as released or present in `main`.
 
@@ -119,7 +119,7 @@
 ### Phase A — Correct the source of truth
 
 - [x] Inspect current branch, PR state, manifest, core scripts, UI, privacy copy, and CI result.
-- [ ] Keep this review document updated as work proceeds.
+- [x] Keep this review document updated as work proceeds.
 - [x] Align README, PRIVACY.md, and options-page copy with the current permission and injection behaviour.
 - [x] Explain the broad site-access trade-off in user-facing language.
 
@@ -195,6 +195,7 @@
 - Updated README.md, PRIVACY.md, and options.html to disclose global site access, top-frame-only injection, browser-protected-page limits, and the difference between injection and editor compatibility.
 - Added a bulk-paste guard: unrelated/non-image paste events and non-editable targets no longer consume the pending image. The user is asked to re-prepare the image with Ctrl + Shift + V.
 - Added static regression assertions for the new guard. These assertions check that the guard remains present; they do not replace behaviour-level or browser testing.
+- Latest GitHub Actions run #52 passed after the implementation commits, including the updated Node functional suite, syntax checks, and manifest validation.
 - Replaced the native Clear All confirm dialog with an in-popup confirmation panel and focus handling.
 - Manual browser verification remains outstanding. Do not mark the browser validation items complete until tested in Chrome and Brave.
 
