@@ -24,12 +24,14 @@ SnapFlow is a Chromium/Brave extension for user-controlled browser workflows. It
 | Alt + Shift + 2 | Open or focus configured website shortcut 2. |
 | Alt + Shift + 3 | Open or focus configured website shortcut 3. |
 | Alt + Shift + 4 | Open or focus configured website shortcut 4. |
+| Alt + B | Open or focus the Clipboard Bin in a browser tab. |
+| Alt + Shift + B | Open SnapFlow settings (the panel) in a browser tab. |
 | Alt + C | Copy the hovered or clicked image as PNG data and save it to the Clipboard Bin. |
 | Alt + V | Put the selected Clipboard Bin image (or newest image) on the native clipboard for a subsequent Ctrl + V. |
 | Alt + P | Insert your saved custom prompt into an editor on a supported page, if enabled. |
 | Esc | Clear the selected image and cancel sequential paste. |
 
-Search commands do not have suggested default keys. Assign Alt + S and Alt + Shift + S manually at `brave://extensions/shortcuts` or `chrome://extensions/shortcuts`. The four suggested default keys are reserved for website shortcuts.
+Search commands and the Bin/Panel commands do not have suggested default keys. Assign Alt + S, Alt + Shift + S, Alt + B, and Alt + Shift + B manually at `brave://extensions/shortcuts` or `chrome://extensions/shortcuts`. The four suggested default keys are reserved for website shortcuts.
 
 ## Clipboard Bin
 
