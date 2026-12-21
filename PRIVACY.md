@@ -2,7 +2,7 @@
 
 **Effective date:** 21 December 2026
 
-SnapFlow is a browser extension that supports user-controlled website navigation, selected-text search, image copying and pasting, a local Clipboard Bin, and custom prompt insertion on supported websites.
+SnapFlow is a browser extension that supports user-controlled website navigation, selected-text search, image copying and pasting, a local Clipboard Bin, paste-event metadata detection, and custom prompt insertion.
 
 ## Data collection
 
@@ -10,16 +10,17 @@ SnapFlow does not operate analytics, advertising, account, or remote backend ser
 
 ## Data processed by SnapFlow
 
-When you invoke a feature, SnapFlow may process:
+When you invoke or use a feature, SnapFlow may process:
 
 - **Selected text:** read from the active page to build a Google Search URL when you invoke Alt + S or Alt + Shift + S.
 - **Page images:** an image you hover over or click may be fetched and converted to PNG data when you invoke Alt + C.
 - **Clipboard image data:** read when you invoke Alt + V and the Clipboard Bin is empty; image data is written to the clipboard during image-copy and paste preparation.
 - **Clipboard Bin images:** images copied with Alt + C are stored in extension-owned IndexedDB in the browser profile until you remove them or clear the bin. The bin supports up to 10 images.
+- **Paste-event metadata:** while the content script is active, a paste event may be inspected for event trust, target element type, editability, role, clipboard MIME type labels, and whether the page prevented the default action. The diagnostic does not read pasted text or clipboard payload bytes.
 - **Open tab URLs:** used to find and focus an existing configured website or Google Search tab.
 - **Saved settings:** configured website URLs and your custom prompt are stored in Chrome synced extension storage.
 
-SnapFlow does not upload Clipboard Bin images to a SnapFlow-operated server. Chrome synced extension storage is managed by the browser and may synchronize saved website URLs and prompt settings through the user's signed-in browser account according to that browser's sync settings.
+SnapFlow does not upload Clipboard Bin images or paste-event diagnostics to a SnapFlow-operated server. Chrome synced extension storage is managed by the browser and may synchronize saved website URLs and prompt settings through the user's signed-in browser account according to that browser's sync settings.
 
 ## When information is sent to third parties
 
@@ -36,7 +37,7 @@ When you paste an image into a third-party website, that website may receive the
 - **`activeTab` and `scripting`:** read the current selection after you invoke a global search shortcut. The search command requests access in response to your action rather than continuously reading page content.
 - **`clipboardRead`:** read image data from the system clipboard when you invoke Alt + V and the Clipboard Bin is empty.
 - **`clipboardWrite`:** write image data to the clipboard during image-copy and paste-preparation actions.
-- **Configured host permissions:** enable content-script features on the hosts declared in the extension manifest: Fattakse Admin, Google domains, Gemini, ChatGPT, and WhatsApp Web. Configurable website shortcuts can navigate to other HTTPS websites, but assigning a destination does not grant SnapFlow content-script access to that website.
+- **Broad site access (`<all_urls>`):** the current manifest declares this in both `host_permissions` and `content_scripts.matches` to enable global content-script injection and paste-event metadata detection. This can trigger a broad site-access warning in Chrome/Chromium. The script is injected in the top frame by default; browser-internal/protected pages remain restricted. Global injection does not guarantee compatibility with every editor.
 
 ## User control and retention
 
