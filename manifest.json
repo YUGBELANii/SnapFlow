@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SnapFlow — Product Image Workflow Assistant",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Customizable browser shortcuts, image copying, and a multi-image Clipboard Bin.",
   "permissions": [
     "clipboardRead",
@@ -48,6 +48,14 @@
         "default": "Alt+Shift+4"
       },
       "description": "Open custom website shortcut 4"
+    },
+    "tab-next": {
+      "suggested_key": { "default": "Alt+Right" },
+      "description": "Move to the next tab in the current window"
+    },
+    "tab-previous": {
+      "suggested_key": { "default": "Alt+Left" },
+      "description": "Move to the previous tab in the current window"
     },
     "search-reuse": {
       "description": "Search selected text in an existing Google Search tab"
