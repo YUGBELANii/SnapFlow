@@ -120,13 +120,14 @@
 
 - [x] Inspect current branch, PR state, manifest, core scripts, UI, privacy copy, and CI result.
 - [ ] Keep this review document updated as work proceeds.
-- [ ] Align README, PRIVACY.md, and options-page copy with the current permission and injection behaviour.
-- [ ] Explain the broad site-access trade-off in user-facing language.
+- [x] Align README, PRIVACY.md, and options-page copy with the current permission and injection behaviour.
+- [x] Explain the broad site-access trade-off in user-facing language.
 
 ### Phase B — Fix and test bulk-paste correctness
 
-- [ ] Add tests proving unrelated trusted text paste cannot advance the image sequence.
-- [ ] Add tests for image clipboard MIME types and browser variations where types may be missing or represented as `Files`.
+- [x] Add a runtime guard so unrelated/non-image paste events and non-editable targets do not advance the image sequence.
+- [x] Recognize image MIME types from clipboard types, file items, or clipboard files.
+- [ ] Add behaviour-level tests proving the guard against text paste, file/image paste, and browser variations; current CI assertion is static and is not sufficient proof.
 - [ ] Add tests for prevented paste events and non-editable targets.
 - [ ] Choose a conservative advancement rule based on test evidence; retain a safe manual recovery path.
 - [ ] Ensure errors preserve sequence progress and do not silently skip or duplicate images.
@@ -139,8 +140,8 @@
 
 ### Phase D — Improve Clipboard Bin UX
 
-- [ ] Replace native Clear All confirmation with an accessible in-popup confirmation.
-- [ ] Test cancel, confirm, focus management, keyboard activation, and screen-reader status.
+- [x] Replace native Clear All confirmation with an in-popup confirmation panel, cancel/confirm actions, and focus return.
+- [ ] Test cancel, confirm, focus management, keyboard activation, and screen-reader status in Chrome and Brave.
 - [ ] Re-test bin capacity, selection, removal, clear, and empty state.
 
 ### Phase E — Browser validation and release decision
@@ -187,5 +188,14 @@
 - [MDN: paste event](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event) — user-initiated paste event semantics, clipboard data, and default action behaviour.
 
 ---
+
+## 8. Work completed in this review cycle
+
+- Added this engineering review and execution plan to the working branch.
+- Updated README.md, PRIVACY.md, and options.html to disclose global site access, top-frame-only injection, browser-protected-page limits, and the difference between injection and editor compatibility.
+- Added a bulk-paste guard: unrelated/non-image paste events and non-editable targets no longer consume the pending image. The user is asked to re-prepare the image with Ctrl + Shift + V.
+- Added static regression assertions for the new guard. These assertions check that the guard remains present; they do not replace behaviour-level or browser testing.
+- Replaced the native Clear All confirm dialog with an in-popup confirmation panel and focus handling.
+- Manual browser verification remains outstanding. Do not mark the browser validation items complete until tested in Chrome and Brave.
 
 **Working rule:** Update this file as findings are confirmed. Mark a task complete only after the relevant code change and its stated verification have both been completed. CI success alone does not complete browser-level test items.
