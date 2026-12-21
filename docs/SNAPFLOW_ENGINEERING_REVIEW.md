@@ -170,7 +170,24 @@
 | Destination | Editor rejects image | Queue state remains recoverable; user is warned | Screenshot + progress |
 | Persistence | Browser restart | Clipboard Bin data remains available | Before/after count |
 | UI | Clear All cancel/confirm | Cancel preserves data; confirm clears it | Screen recording |
-| Regression | Alt+C, Alt+V, search, shortcuts, prompt | Existing workflows remain functional | Checklist |
+| Sequential tabs | Alt+Right / Alt+Left with several tabs | Move one tab at a time within current window; boundaries do not wrap | Browser/version + observed command registration and hold behaviour |\n| Regression | Alt+C, Alt+V, search, shortcuts, prompt | Existing workflows remain functional | Checklist |
+
+### Sequential tab navigation (added 21 December 2026)
+
+**User workflow:** The existing browser shortcut Alt+1–9 jumps directly to a numbered tab. SnapFlow's proposed workflow is different: move one tab at a time in the current browser window, allowing the user to continue until the destination tab is reached.
+
+**Implementation added to version 1.9.1:**
+- `Alt+Right` — activate the next tab in the current window.
+- `Alt+Left` — activate the previous tab in the current window.
+- Navigation is bounded: at the first/last tab, the command does nothing rather than wrapping.
+- The implementation uses the active tab's window and tab indices; it does not switch between browser windows.
+
+**Unverified browser constraints:**
+- Chrome/Brave may reserve Alt+Left and Alt+Right for browser Back/Forward and may reject, override, or not dispatch these extension commands. The manifest's suggested keys are requests, not proof that the browser registered them.
+- Holding a key may or may not produce repeated extension command events. Continuous/held-key navigation is not yet established.
+- If the browser reserves either shortcut, test an alternative binding rather than weakening browser navigation or claiming the feature works.
+
+**Manual verification required:** Check `chrome://extensions/shortcuts` (and Brave's equivalent) to see whether both commands are registered and whether the browser allows reassignment. Test one press and key-hold behaviour with 2, 10, and more tabs; verify boundaries, current-window isolation, and no interference with browser Back/Forward. Record browser/version and observed behaviour before marking this feature verified.
 
 ## 6. Technical constraints and non-goals
 
@@ -195,8 +212,8 @@
 - Updated README.md, PRIVACY.md, and options.html to disclose global site access, top-frame-only injection, browser-protected-page limits, and the difference between injection and editor compatibility.
 - Added a bulk-paste guard: unrelated/non-image paste events and non-editable targets no longer consume the pending image. The user is asked to re-prepare the image with Ctrl + Shift + V.
 - Added static regression assertions for the new guard. These assertions check that the guard remains present; they do not replace behaviour-level or browser testing.
-- Latest GitHub Actions run #52 passed after the implementation commits, including the updated Node functional suite, syntax checks, and manifest validation.
+- Latest GitHub Actions run #52 passed after the earlier hardening implementation commits, including the updated Node functional suite, syntax checks, and manifest validation. The sequential-tab-navigation changes were added after that run and still require fresh CI.
 - Replaced the native Clear All confirm dialog with an in-popup confirmation panel and focus handling.
-- Manual browser verification remains outstanding. Do not mark the browser validation items complete until tested in Chrome and Brave.
+- Added sequential tab navigation commands in version 1.9.1: Alt+Right (next) and Alt+Left (previous), scoped to the current window and without wrapping. Browser registration, reserved-shortcut conflicts, and key-hold repeat behaviour remain unverified.\n- Manual browser verification remains outstanding. Do not mark the browser validation items complete until tested in Chrome and Brave.
 
 **Working rule:** Update this file as findings are confirmed. Mark a task complete only after the relevant code change and its stated verification have both been completed. CI success alone does not complete browser-level test items.
