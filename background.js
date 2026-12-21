@@ -161,9 +161,6 @@ async function openExtensionPage(path) {
 
 chrome.commands.onCommand.addListener(async command => {
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) return;
-
     if (command === "open-bin") {
       await openExtensionPage("bin.html");
       return;
@@ -173,6 +170,9 @@ chrome.commands.onCommand.addListener(async command => {
       await chrome.runtime.openOptionsPage();
       return;
     }
+
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
 
     if (command === "tab-next" || command === "tab-previous") {
       await moveTab(command === "tab-next" ? 1 : -1, tab);
