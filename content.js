@@ -156,9 +156,11 @@
     if (!diagnostic.trusted) return;
     queueMicrotask(() => {
       diagnostic.defaultPreventedAfterDispatch = Boolean(event.defaultPrevented);
-      diagnostic.disposition = diagnostic.defaultPreventedAfterDispatch
-        ? "page-prevented-default"
-        : diagnostic.isEditable ? "editable-target-native-paste" : "non-editable-target-native-paste";
+      if (diagnostic.disposition !== "ignored-unrelated-paste") {
+        diagnostic.disposition = diagnostic.defaultPreventedAfterDispatch
+          ? "page-prevented-default"
+          : diagnostic.isEditable ? "editable-target-native-paste" : "non-editable-target-native-paste";
+      }
       window.__snapFlowLastPasteDiagnostic = diagnostic;
     });
 
