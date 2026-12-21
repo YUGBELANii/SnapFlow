@@ -270,6 +270,10 @@ test("global content script includes all URLs and exposes metadata-only paste de
   assert.match(content, /function detectPasteEnvironment\(event\)/);
   assert.match(content, /clipboardTypes: event\?\.clipboardData/);
   assert.match(content, /window\.snapFlowDetectPasteEnvironment = detectPasteEnvironment/);
+  assert.match(content, /function hasImagePastePayload\(event\)/);
+  assert.match(content, /function isEligibleImagePasteTarget\(diagnostic\)/);
+  assert.match(content, /ignored-unrelated-paste/);
+  assert.match(content, /hasImagePastePayload\(event\) \|\| !isEligibleImagePasteTarget\(diagnostic\)/);
   assert.doesNotMatch(content, /editable\.value/);
   assert.doesNotMatch(content, /clipboardData\.getData/);
 });
