@@ -60,6 +60,12 @@
     },
     "search-new": {
       "description": "Search selected text in a new Google Search tab"
+    },
+    "open-bin": {
+      "description": "Open the SnapFlow Clipboard Bin"
+    },
+    "open-panel": {
+      "description": "Open SnapFlow settings panel"
     }
   },
   "content_scripts": [
