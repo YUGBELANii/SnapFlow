@@ -134,6 +134,22 @@
     }
   }, true);
 
+  function hasImagePastePayload(event) {
+    const data = event?.clipboardData;
+    if (!data) return false;
+    const types = Array.from(data.types || []).map(type => String(type).toLowerCase());
+    if (types.some(type => type.startsWith("image/"))) return true;
+    const items = Array.from(data.items || []);
+    if (items.some(item => item.kind === "file" && /^image\//i.test(item.type || ""))) return true;
+    const files = Array.from(data.files || []);
+    return files.some(file => /^image\//i.test(file.type || ""));
+  }
+
+  function isEligibleImagePasteTarget(diagnostic) {
+    return diagnostic.isEditable ||
+      (diagnostic.targetTag === "input" && diagnostic.inputType === "file");
+  }
+
   document.addEventListener("paste", event => {
     const diagnostic = detectPasteEnvironment(event);
     // Synthetic events are diagnostic-only; never advance the real queue.
@@ -147,6 +163,15 @@
     });
 
     if (!bulkPasteActive || !bulkPasteArmed || bulkAdvanceRunning) return;
+    // A text paste or paste into an unrelated page element must not consume
+    // the pending image from the chronological queue.
+    if (!hasImagePastePayload(event) || !isEligibleImagePasteTarget(diagnostic)) {
+      bulkPasteArmed = false;
+      diagnostic.disposition = "ignored-unrelated-paste";
+      window.__snapFlowLastPasteDiagnostic = diagnostic;
+      toast("Unrelated paste ignored · press Ctrl+Shift+V to prepare the image again", true);
+      return;
+    }
     bulkPasteArmed = false;
     bulkAdvanceRunning = true;
     (async () => {
